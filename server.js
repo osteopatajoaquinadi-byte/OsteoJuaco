@@ -12,6 +12,9 @@ app.use(express.json());
 // ── Variables de entorno ──────────────────────────────────────
 const VERIFY_TOKEN      = process.env.VERIFY_TOKEN;
 const PAGE_ACCESS_TOKEN = process.env.PAGE_ACCESS_TOKEN;
+// Token de Instagram en uso. Empieza con el de Railway y se renueva solo
+// (ver 'Renovación automática del token'); el valor vigente se guarda en Supabase.
+let currentPageToken = PAGE_ACCESS_TOKEN;
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const INSTAGRAM_ACCOUNT_ID = process.env.INSTAGRAM_ACCOUNT_ID;
 
@@ -324,6 +327,109 @@ async function insertSakrosBooking({ serviceId, professionalId, date, time, name
   }
 }
 
+
+
+// ── Renovación automática del token de Instagram ─────────────
+// Los tokens IGA duran 60 días. Este bloque los renueva solos antes de vencer
+// (cada llamada extiende 60 días más) y guarda el token vigente en Supabase
+// (tabla bot_config) para que sobreviva a los reinicios de Railway. Así nunca
+// más hay que regenerarlo a mano.
+const TOKEN_CONFIG_KEY = "ig_page_token";
+const UN_DIA_MS = 24 * 60 * 60 * 1000;
+let tokenUpdatedAt = 0;
+
+async function loadStoredToken() {
+  if (!sakrosEnabled()) return false;
+  try {
+    const { data } = await axios.get(
+      `${SAKROS_SUPABASE_URL}/rest/v1/bot_config?select=value,updated_at&key=eq.${TOKEN_CONFIG_KEY}`,
+      { headers: sakrosHeaders() }
+    );
+    const row = data?.[0];
+    if (row?.value) {
+      currentPageToken = row.value;
+      tokenUpdatedAt = row.updated_at ? new Date(row.updated_at).getTime() : 0;
+      console.log("🔑 Token de Instagram cargado desde Supabase");
+      return true;
+    }
+  } catch (err) {
+    console.error("⚠️ No se pudo leer el token guardado:", err.response?.status, err.message);
+  }
+  return false;
+}
+
+async function saveStoredToken(token) {
+  if (!sakrosEnabled()) return;
+  try {
+    await axios.post(
+      `${SAKROS_SUPABASE_URL}/rest/v1/bot_config`,
+      { key: TOKEN_CONFIG_KEY, value: token, updated_at: new Date().toISOString() },
+      { headers: { ...sakrosHeaders(), Prefer: "resolution=merge-duplicates" } }
+    );
+    console.log("💾 Token de Instagram guardado en Supabase");
+  } catch (err) {
+    console.error("⚠️ No se pudo guardar el token:", err.response?.status, JSON.stringify(err.response?.data || err.message));
+  }
+}
+
+// ¿El token sirve? (consulta liviana a /me). Evita quedarse con uno muerto.
+async function tokenSirve(token) {
+  try {
+    await axios.get("https://graph.instagram.com/me", {
+      params: { fields: "user_id" },
+      headers: { Authorization: `Bearer ${token}` },
+      timeout: 10000,
+    });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+async function refreshInstagramToken() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/refresh_access_token", {
+      params: { grant_type: "ig_refresh_token", access_token: currentPageToken },
+      timeout: 15000,
+    });
+    if (data?.access_token) {
+      currentPageToken = data.access_token;
+      tokenUpdatedAt = Date.now();
+      await saveStoredToken(currentPageToken);
+      const dias = Math.round((data.expires_in || 0) / 86400);
+      console.log(`🔄 Token de Instagram renovado (vence en ~${dias} días)`);
+    } else {
+      console.error("⚠️ Renovación sin access_token en la respuesta");
+    }
+  } catch (err) {
+    // Si falla (p. ej. token con menos de 24h de vida), NO se pisa el token actual.
+    console.error("⚠️ No se pudo renovar el token:", err.response?.status, JSON.stringify(err.response?.data?.error || err.message));
+  }
+}
+
+async function iniciarAutoRenovacionToken() {
+  const habiaGuardado = await loadStoredToken();
+
+  // Seguridad: si el token (guardado o de Railway) no sirve, usar el de Railway.
+  // Así un token guardado viejo nunca pisa el que pusiste a mano en Railway.
+  if (!(await tokenSirve(currentPageToken))) {
+    console.log("⚠️ El token cargado no sirve; uso el de Railway y lo guardo.");
+    currentPageToken = PAGE_ACCESS_TOKEN;
+    tokenUpdatedAt = Date.now();
+    await saveStoredToken(currentPageToken);
+  } else if (!habiaGuardado) {
+    // Primer arranque con token válido de Railway: guardarlo como base.
+    tokenUpdatedAt = Date.now();
+    await saveStoredToken(currentPageToken);
+  }
+
+  // Renovar si ya tiene más de 24h (el endpoint exige 24h mínimo); si no, al ciclo diario.
+  if (Date.now() - tokenUpdatedAt > UN_DIA_MS) {
+    await refreshInstagramToken();
+  }
+  setInterval(refreshInstagramToken, UN_DIA_MS);
+  console.log("♻️ Auto-renovación del token de Instagram activada (cada 24h)");
+}
 
 // ── Tools para Claude ─────────────────────────────────────────
 const CLAUDE_TOOLS = [
@@ -977,7 +1083,7 @@ async function sendPrivateReply(commentId, text) {
       recipient: { comment_id: commentId },
       message:   { text: text },
     },
-    { headers: { Authorization: `Bearer ${PAGE_ACCESS_TOKEN}` } }
+    { headers: { Authorization: `Bearer ${currentPageToken}` } }
   );
   registrarEnvioBot(response, { texto: text });
   console.log(`📨 Private reply enviada al comentario ${commentId}`);
@@ -1015,7 +1121,7 @@ async function sendInstagramMessage(senderId, text) {
         message:   { text: part },
       },
       {
-        headers: { Authorization: `Bearer ${PAGE_ACCESS_TOKEN}` },
+        headers: { Authorization: `Bearer ${currentPageToken}` },
       }
     );
     registrarEnvioBot(response, { texto: part });
@@ -1164,7 +1270,7 @@ async function replyToComment(commentId, text) {
     await axios.post(
       `https://graph.instagram.com/v25.0/${commentId}/replies`,
       { message: text },
-      { headers: { Authorization: `Bearer ${PAGE_ACCESS_TOKEN}` } }
+      { headers: { Authorization: `Bearer ${currentPageToken}` } }
     );
     console.log(`💬 Respuesta a comentario ${commentId}`);
   } catch (error) {
@@ -1186,7 +1292,7 @@ async function sendInstagramImage(recipientId, imageUrl) {
           },
         },
       },
-      { headers: { Authorization: `Bearer ${PAGE_ACCESS_TOKEN}` } }
+      { headers: { Authorization: `Bearer ${currentPageToken}` } }
     );
     registrarEnvioBot(response, { imagen: true });
     console.log(`🖼️ Imagen enviada a ${recipientId}`);
@@ -1277,4 +1383,5 @@ app.get("/", (req, res) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 OsteoJuaco v2.0 corriendo en puerto ${PORT}`);
+  iniciarAutoRenovacionToken();
 });
