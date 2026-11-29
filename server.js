@@ -80,7 +80,7 @@ async function contextoDelPost(mediaId) {
   try {
     const r = await axios.get(`https://graph.instagram.com/v25.0/${mediaId}`, {
       params: { fields: "caption,media_type,permalink" },
-      headers: { Authorization: `Bearer ${PAGE_ACCESS_TOKEN}` },
+      headers: { Authorization: `Bearer ${currentPageToken}` },
       timeout: 8000,
     });
     const post = { caption: (r.data.caption || "").slice(0, 2500), permalink: r.data.permalink, at: Date.now() };
@@ -986,6 +986,72 @@ app.get("/webhook", (req, res) => {
   }
 });
 
+// ── @metodor.e.s.t: oferta de Black Friday navideño ──────────
+// Segunda cuenta de Instagram. Solo atiende comentarios: si alguien comenta
+// REGALO en un post de @metodor.e.s.t, le responde el comentario y le manda por
+// DM el link de pago de Hotmart con el precio de la oferta. Los DM de esa cuenta
+// no se contestan con el bot (el asistente habla como Joaquín, no como REST).
+// Se activa solo si en Railway están REST_ACCESS_TOKEN y REST_INSTAGRAM_ACCOUNT_ID.
+const REST_ACCESS_TOKEN = process.env.REST_ACCESS_TOKEN;
+const REST_INSTAGRAM_ACCOUNT_ID = process.env.REST_INSTAGRAM_ACCOUNT_ID;
+let restToken = REST_ACCESS_TOKEN;
+const restActivo = () => !!(REST_ACCESS_TOKEN && REST_INSTAGRAM_ACCOUNT_ID);
+
+const REST_OFERTA = {
+  keyword: "regalo",
+  hasta: new Date("2027-01-01T03:00:00Z"), // fin del 31 de diciembre, hora de Chile
+  commentReply: "¡Te lo envío al DM! 🎁",
+  dm: "¡Hola! 🌙 Aquí tienes el Método R.E.S.T. con el precio de Black Friday navideño: $29.990 (normal $39.990).\n\n" +
+      "Es un plan de 21 días para sacar a tu sistema nervioso del modo alerta y volver a dormir bien.\n\n" +
+      "👉 https://pay.hotmart.com/L105253165X?off=g34vc9du\n\n" +
+      "El precio vale hasta el 31 de diciembre. Si es para regalar, puedes comprarlo y compartir el acceso con esa persona.",
+  dmVencida: "¡Hola! 🌙 La oferta de Black Friday ya terminó, pero puedes conocer el Método R.E.S.T. en www.metodorest.cl",
+};
+const restEnviados = {}; // commenterId → timestamp (1 envío cada 24 h)
+
+async function handleRestEntry(entry) {
+  for (const change of entry.changes || []) {
+    if (change.field !== "comments") continue;
+    const comment = change.value || {};
+    const commenterId = comment.from?.id;
+    if (!commenterId || commenterId === REST_INSTAGRAM_ACCOUNT_ID) continue;
+    const texto = sinTildes((comment.text || "").toLowerCase().trim());
+    if (!new RegExp(`(^|[^a-z0-9])${REST_OFERTA.keyword}s?($|[^a-z0-9])`).test(texto)) continue;
+    const ahora = Date.now();
+    if (restEnviados[commenterId] && ahora - restEnviados[commenterId] < UN_DIA_MS) continue;
+    restEnviados[commenterId] = ahora;
+    console.log(`🎁 REST: @${comment.from?.username || "?"} comentó REGALO`);
+    const headers = { Authorization: `Bearer ${restToken}` };
+    try {
+      await axios.post(`https://graph.instagram.com/v25.0/${comment.id}/replies`, { message: REST_OFERTA.commentReply }, { headers });
+    } catch (e) {
+      console.error("⚠️ REST: no se pudo responder el comentario:", e.response?.status, e.response?.data?.error?.message || e.message);
+    }
+    try {
+      await axios.post(
+        `https://graph.instagram.com/v25.0/${REST_INSTAGRAM_ACCOUNT_ID}/messages`,
+        { recipient: { comment_id: comment.id }, message: { text: ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida } },
+        { headers }
+      );
+      console.log(`📨 REST: link de Hotmart enviado por DM (comentario ${comment.id})`);
+    } catch (e) {
+      console.error("❌ REST: no se pudo enviar el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+    }
+  }
+}
+
+// El token de REST también dura 60 días: se renueva cada 24 h (en memoria).
+async function renovarTokenRest() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/refresh_access_token", {
+      params: { grant_type: "ig_refresh_token", access_token: restToken }, timeout: 15000,
+    });
+    if (data?.access_token) { restToken = data.access_token; console.log("🔄 REST: token renovado"); }
+  } catch (e) {
+    console.error("⚠️ REST: no se pudo renovar el token:", e.response?.status, e.message);
+  }
+}
+
 // ── Recibe mensajes de Instagram ──────────────────────────────
 app.post("/webhook", async (req, res) => {
   const body = req.body;
@@ -995,6 +1061,10 @@ app.post("/webhook", async (req, res) => {
   res.sendStatus(200);
 
   for (const entry of body.entry || []) {
+    if (restActivo() && String(entry.id) === String(REST_INSTAGRAM_ACCOUNT_ID)) {
+      handleRestEntry(entry).catch(err => console.error("❌ REST:", err.message));
+      continue;
+    }
     // ── Procesar COMENTARIOS (lead magnets) ─────────────────
     for (const change of entry.changes || []) {
       if (change.field === "comments") {
@@ -1461,4 +1531,8 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 OsteoJuaco v2.0 corriendo en puerto ${PORT}`);
   iniciarAutoRenovacionToken();
+  if (restActivo()) {
+    setInterval(renovarTokenRest, UN_DIA_MS);
+    console.log("🌙 @metodor.e.s.t conectado: comentario REGALO → link de Hotmart");
+  }
 });
