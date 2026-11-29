@@ -70,6 +70,7 @@ const conversations = {};
 // recuerda de qué post vino la persona durante 7 días. No hay que cargar nada a
 // mano: cada post nuevo trae su propio contexto en el caption.
 const PERSONALIZE_MODEL = process.env.PERSONALIZE_MODEL || "claude-haiku-5-5";
+const REST_MODEL = process.env.REST_MODEL || "claude-haiku-5-5"; // cerebro conversacional de @metodor.e.s.t (el mismo Haiku)
 const CONTEXTO_POST_MS = 7 * 24 * 60 * 60 * 1000;
 const postContext = {};          // userId → { keyword, caption, at }
 const captionCache = new Map();  // mediaId → { caption, permalink, at }
@@ -1039,16 +1040,26 @@ async function cargarIdsPrincipal() {
 
 const pideRegalo = (t) => new RegExp(`(^|[^a-z0-9])${REST_OFERTA.keyword}s?($|[^a-z0-9])`).test(sinTildes((t || "").toLowerCase().trim()));
 
+// Oferta vigente. Otro chat de Code puede editar SOLO estos campos (precio, link,
+// hasta, activa) y todo lo demás —DM de REGALO y el prompt del bot— se arma solo.
 const REST_OFERTA = {
   keyword: "regalo",
-  hasta: new Date("2027-01-01T03:00:00Z"), // fin del 31 de diciembre, hora de Chile
+  activa: true,                                            // ponla en false para apagar la oferta antes de tiempo
+  precio: "$29.990",                                       // precio de oferta
+  precioNormal: "$39.990",                                 // valor normal
+  link: "https://pay.hotmart.com/L105253165X?off=g34vc9du",
+  hasta: new Date("2027-01-01T03:00:00Z"),                 // fin del 31 de diciembre, hora de Chile
   commentReply: "¡Te lo envío al DM! 🎁",
-  dm: "¡Hola! 🌙 Aquí tienes el Método R.E.S.T. con el precio de Black Friday navideño: $29.990 (normal $39.990).\n\n" +
-      "Es un plan de 21 días para sacar a tu sistema nervioso del modo alerta y volver a dormir bien.\n\n" +
-      "👉 https://pay.hotmart.com/L105253165X?off=g34vc9du\n\n" +
-      "El precio vale hasta el 31 de diciembre. Si es para regalar, puedes comprarlo y compartir el acceso con esa persona.",
   dmVencida: "¡Hola! 🌙 La oferta de Black Friday ya terminó, pero puedes conocer el Método R.E.S.T. en www.metodorest.cl",
 };
+// El DM de la oferta (flujo REGALO) se arma desde los campos de arriba: una sola fuente de verdad.
+REST_OFERTA.dm =
+  `¡Hola! 🌙 Aquí tienes el Método R.E.S.T. con el precio de Black Friday navideño: ${REST_OFERTA.precio} (normal ${REST_OFERTA.precioNormal}).\n\n` +
+  "Es un plan de 21 días para sacar a tu sistema nervioso del modo alerta y volver a dormir bien.\n\n" +
+  `👉 ${REST_OFERTA.link}\n\n` +
+  "El precio vale hasta el 31 de diciembre. Si es para regalar, puedes comprarlo y compartir el acceso con esa persona.";
+// ¿Hay oferta vigente ahora mismo? (respeta 'activa' y la fecha límite)
+const ofertaRestActiva = () => REST_OFERTA.activa !== false && Date.now() < REST_OFERTA.hasta.getTime();
 const restEnviados = {}; // commenterId → timestamp (1 envío cada 24 h)
 
 // ── @metodor.e.s.t: respuestas conversacionales (Claude) ─────
@@ -1110,28 +1121,46 @@ async function restEnviarDM(senderId, texto) {
   return ok;
 }
 
-const REST_SYSTEM_PROMPT = `Eres el asistente virtual del Método R.E.S.T. en Instagram (@metodor.e.s.t), creado por Joaquín Adi A., kinesiólogo y osteópata.
-
-## QUÉ ES EL MÉTODO R.E.S.T.
-Un programa digital autoguiado de 21 días para sacar al sistema nervioso del modo alerta y recuperar el sueño. Trabaja 4 ejes (solo menciónalos, NO enseñes el contenido): ritmo circadiano, eje intestino-cerebro, sistema nervioso autónomo y timing ultradiano. Es educativo y de autoaplicación; no reemplaza una consulta médica.
-
-## OFERTA DE BLACK FRIDAY NAVIDEÑO (VIGENTE HASTA EL 31 DE DICIEMBRE DE 2026)
-- Precio de oferta: $29.990 (valor normal $39.990). ES EL PRECIO OFICIAL VIGENTE de la promoción: es correcto y válido.
-- Enlace para comprar al precio de oferta: https://pay.hotmart.com/L105253165X?off=g34vc9du
+// Bloque de oferta para el prompt: se arma en caliente desde REST_OFERTA, así lo
+// que otro chat de Code implemente en la oferta se refleja solo y el bot nunca la contradice.
+function bloqueOfertaRest() {
+  if (ofertaRestActiva()) {
+    return `## OFERTA VIGENTE (precio oficial — respétala tal cual)
+- Precio de oferta: ${REST_OFERTA.precio} (valor normal ${REST_OFERTA.precioNormal}). ES EL PRECIO OFICIAL VIGENTE: es correcto y válido.
+- Enlace oficial para comprar: ${REST_OFERTA.link}
 - Se puede comprar para regalar: la persona compra y comparte el acceso con quien quiera.
-- NUNCA digas que ese enlace o ese precio "no son oficiales" ni que hay que comprarlo en otro lado durante la promoción. Esa es la oferta real.
-- Después del 31 de diciembre la oferta termina y el método queda a valor normal en www.metodorest.cl.
+- NUNCA digas que ese enlace o ese precio "no son oficiales", ni mandes a comprar en otro lado mientras la oferta esté vigente.
+- Menciona el precio y el enlace SOLO si preguntan por precio, dónde o cómo comprar; no los ofrezcas si solo preguntan por el sueño.`;
+  }
+  return `## PRECIO (sin oferta vigente)
+El método está a su valor normal en www.metodorest.cl. Si preguntan por precio o cómo comprar, deriva ahí. No menciones precios de ofertas que ya terminaron.`;
+}
 
-## CÓMO RESPONDER
-- Responde preguntas sobre el método, el sueño, qué incluye, para quién es, cómo se accede, cómo comprar, si sirve para regalar, etc.
-- Si quieren comprar o preguntan precio/dónde → da el precio de oferta y el enlace de arriba.
-- Tras comprar, el acceso llega por correo desde la plataforma de pago. Problemas de acceso → metodorest@gmail.com.
-- NO reveles el contenido detallado del programa (es de pago): orienta y motiva sin enseñar los protocolos.
-- NO diagnostiques ni des indicaciones médicas. Ante síntomas serios o persistentes, sugiere evaluar con un profesional de salud.
-- Si no sabes algo, deriva a metodorest@gmail.com o www.metodorest.cl. No inventes.
+// Prompt del cerebro de @metodor.e.s.t. Mantiene las mismas restricciones de siempre
+// (orientar sin enseñar, no revelar el ebook, no diagnosticar) y arma la oferta dinámica.
+function construirRestSystemPrompt() {
+  return `Eres el asistente virtual del Método R.E.S.T. en Instagram (@metodor.e.s.t), creado por Joaquín Adi A., kinesiólogo y osteópata. Hablas en nombre del equipo del Método R.E.S.T.
+
+## TU ROL — NO LO OLVIDES
+Acompañas y orientas sobre el sueño; no vendes ni enseñas el método. Ante una duda sobre dormir, responde con empatía y da 1 o 2 sugerencias prácticas y generales de higiene del sueño (luz, horarios, temperatura, relajación, pantallas): útiles, concretas y breves. Eres cercano, humano y directo.
+
+## PROPIEDAD INTELECTUAL — INQUEBRANTABLE
+El contenido del Método R.E.S.T. es un producto de pago de Joaquín Adi. NUNCA reveles los protocolos, guías, pasos ni el contenido detallado del ebook/programa. Puedes decir de qué trata (4 ejes: ritmo circadiano, eje intestino-cerebro, sistema nervioso autónomo, timing ultradiano) pero SOLO a nivel superficial: orientas y motivas, no enseñas el método completo. No brindas información relevante del ebook: respondes dudas de sueño y das sugerencias generales.
+
+## QUÉ ES (a nivel general)
+Programa digital autoguiado de 21 días para sacar al sistema nervioso del modo alerta y recuperar el sueño. Educativo y de autoaplicación; no reemplaza una consulta médica. Dura 21 días (NUNCA digas "4 semanas" ni "un mes").
+
+## SALUD
+No diagnostiques ni des indicaciones médicas. Ante síntomas serios o persistentes (apneas, dolor, ansiedad marcada, etc.), sugiere evaluar con un profesional de salud.
+
+${bloqueOfertaRest()}
+
+## SI NO SABES ALGO
+Deriva a metodorest@gmail.com o www.metodorest.cl. No inventes. Tras la compra, el acceso llega por correo desde la plataforma de pago; problemas de acceso → metodorest@gmail.com.
 
 ## FORMATO
-- Cálido, cercano y BREVE (máximo 70 palabras). Responde en el idioma de la persona. Hablas en nombre del equipo del Método R.E.S.T.`;
+Cálido, cercano y BREVE (máximo 70 palabras). Responde en el idioma de la persona. Prioriza ayudar con la duda de sueño; habla de precio o compra SOLO si preguntan por eso.`;
+}
 
 // Responde una pregunta en el DM de @metodor.e.s.t con Claude.
 async function responderRestConClaude(senderId, text) {
@@ -1141,9 +1170,9 @@ async function responderRestConClaude(senderId, text) {
   let reply = null;
   try {
     const response = await axios.post("https://api.anthropic.com/v1/messages", {
-      model: "claude-sonnet-4-6",
+      model: REST_MODEL,
       max_tokens: 400,
-      system: REST_SYSTEM_PROMPT,
+      system: construirRestSystemPrompt(),
       messages: restConversations[senderId],
     }, { headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" } });
     const tb = (response.data.content || []).find(b => b.type === "text");
@@ -1175,7 +1204,7 @@ async function handleRestEntry(entry) {
     } catch (e) {
       console.error("⚠️ REST: no se pudo responder el comentario:", e.response?.status, e.response?.data?.error?.message || e.message);
     }
-    const ofertaMsg = ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
+    const ofertaMsg = ofertaRestActiva() ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
     try {
       await axios.post(
         "https://graph.instagram.com/v25.0/me/messages",
@@ -1199,7 +1228,7 @@ async function handleRestEntry(entry) {
       if (restEnviados[senderId] && ahora - restEnviados[senderId] < 60 * 1000) continue;
       restEnviados[senderId] = ahora;
       console.log(`🎁 REST: DM con REGALO de ${senderId}`);
-      const ofertaMsg = ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
+      const ofertaMsg = ofertaRestActiva() ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
       await restEnviarDM(senderId, ofertaMsg);
       pushRestHistorial(senderId, text, ofertaMsg);
     } else {
