@@ -996,6 +996,21 @@ const REST_ACCESS_TOKEN = process.env.REST_ACCESS_TOKEN;
 const REST_INSTAGRAM_ACCOUNT_ID = process.env.REST_INSTAGRAM_ACCOUNT_ID;
 let restToken = REST_ACCESS_TOKEN;
 const restActivo = () => !!(REST_ACCESS_TOKEN && REST_INSTAGRAM_ACCOUNT_ID);
+const restIds = new Set([String(REST_INSTAGRAM_ACCOUNT_ID || "")]);
+const esRest = (id) => restActivo() && restIds.has(String(id));
+// Meta usa dos números para una misma cuenta (user_id e id); se agregan ambos.
+async function cargarIdsRest() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/v25.0/me", {
+      params: { fields: "user_id,id,username" }, headers: { Authorization: `Bearer ${restToken}` }, timeout: 10000,
+    });
+    [data.user_id, data.id].filter(Boolean).forEach((x) => restIds.add(String(x)));
+    console.log(`🌙 REST: token de @${data.username} OK (ids ${[...restIds].join(", ")})`);
+  } catch (e) {
+    console.error("❌ REST: el token no sirve:", e.response?.status, e.response?.data?.error?.message || e.message);
+  }
+}
+const pideRegalo = (t) => new RegExp(`(^|[^a-z0-9])${REST_OFERTA.keyword}s?($|[^a-z0-9])`).test(sinTildes((t || "").toLowerCase().trim()));
 
 const REST_OFERTA = {
   keyword: "regalo",
@@ -1014,9 +1029,8 @@ async function handleRestEntry(entry) {
     if (change.field !== "comments") continue;
     const comment = change.value || {};
     const commenterId = comment.from?.id;
-    if (!commenterId || commenterId === REST_INSTAGRAM_ACCOUNT_ID) continue;
-    const texto = sinTildes((comment.text || "").toLowerCase().trim());
-    if (!new RegExp(`(^|[^a-z0-9])${REST_OFERTA.keyword}s?($|[^a-z0-9])`).test(texto)) continue;
+    if (!commenterId || restIds.has(String(commenterId))) continue;
+    if (!pideRegalo(comment.text)) continue;
     const ahora = Date.now();
     if (restEnviados[commenterId] && ahora - restEnviados[commenterId] < UN_DIA_MS) continue;
     restEnviados[commenterId] = ahora;
@@ -1029,13 +1043,32 @@ async function handleRestEntry(entry) {
     }
     try {
       await axios.post(
-        `https://graph.instagram.com/v25.0/${REST_INSTAGRAM_ACCOUNT_ID}/messages`,
+        "https://graph.instagram.com/v25.0/me/messages",
         { recipient: { comment_id: comment.id }, message: { text: ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida } },
         { headers }
       );
       console.log(`📨 REST: link de Hotmart enviado por DM (comentario ${comment.id})`);
     } catch (e) {
       console.error("❌ REST: no se pudo enviar el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+    }
+  }
+  // También por mensaje directo: si escriben REGALO, se responde con el link
+  for (const event of entry.messaging || []) {
+    const senderId = event.sender?.id;
+    const text = event.message?.text;
+    if (!senderId || !text || event.message?.is_echo || restIds.has(String(senderId))) continue;
+    if (!pideRegalo(text)) continue;
+    const ahora = Date.now();
+    if (restEnviados[senderId] && ahora - restEnviados[senderId] < 60 * 1000) continue;
+    restEnviados[senderId] = ahora;
+    console.log(`🎁 REST: DM con REGALO de ${senderId}`);
+    try {
+      await axios.post("https://graph.instagram.com/v25.0/me/messages",
+        { recipient: { id: senderId }, message: { text: ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida } },
+        { headers: { Authorization: `Bearer ${restToken}` } });
+      console.log("📨 REST: link de Hotmart enviado por DM");
+    } catch (e) {
+      console.error("❌ REST: no se pudo responder el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
     }
   }
 }
@@ -1061,7 +1094,10 @@ app.post("/webhook", async (req, res) => {
   res.sendStatus(200);
 
   for (const entry of body.entry || []) {
-    if (restActivo() && String(entry.id) === String(REST_INSTAGRAM_ACCOUNT_ID)) {
+    if (restActivo() && String(entry.id) !== String(INSTAGRAM_ACCOUNT_ID)) {
+      console.log(`📥 Evento de la cuenta ${entry.id}${esRest(entry.id) ? " (REST)" : " (no reconocida)"}`);
+    }
+    if (esRest(entry.id)) {
       handleRestEntry(entry).catch(err => console.error("❌ REST:", err.message));
       continue;
     }
@@ -1532,7 +1568,8 @@ app.listen(PORT, () => {
   console.log(`🚀 OsteoJuaco v2.0 corriendo en puerto ${PORT}`);
   iniciarAutoRenovacionToken();
   if (restActivo()) {
+    cargarIdsRest();
     setInterval(renovarTokenRest, UN_DIA_MS);
-    console.log("🌙 @metodor.e.s.t conectado: comentario REGALO → link de Hotmart");
+    console.log("🌙 @metodor.e.s.t conectado: comentario o DM con REGALO → link de Hotmart");
   }
 });
