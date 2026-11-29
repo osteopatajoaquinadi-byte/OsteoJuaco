@@ -1051,6 +1051,113 @@ const REST_OFERTA = {
 };
 const restEnviados = {}; // commenterId → timestamp (1 envío cada 24 h)
 
+// ── @metodor.e.s.t: respuestas conversacionales (Claude) ─────
+// Además de la oferta por REGALO, el bot responde preguntas en los DM de esta
+// cuenta con un prompt propio del Método R.E.S.T. que incluye la oferta de Black
+// Friday como precio oficial vigente (para NO contradecirla).
+const restConversations = {};
+const restSentTexts = new Map(); // texto → cuándo lo envió el bot (anti-eco/loop)
+
+function registrarRestTexto(texto) {
+  const ahora = Date.now();
+  if (texto) restSentTexts.set(texto.trim(), ahora);
+  for (const [t, cuando] of restSentTexts) if (ahora - cuando > RECIENTE_MS) restSentTexts.delete(t);
+}
+
+// ¿El evento es un eco/propio (no hay que responderlo)?
+function restEsEco(event) {
+  const m = event.message;
+  if (!m) return true;
+  if (m.is_echo) return true;
+  if (restIds.has(String(event.sender?.id))) return true; // salió de la cuenta
+  if (m.text && restSentTexts.has(m.text.trim())) return true;
+  return false;
+}
+
+function pushRestHistorial(senderId, userText, assistantText) {
+  if (!restConversations[senderId]) restConversations[senderId] = [];
+  restConversations[senderId].push({ role: "user", content: userText });
+  restConversations[senderId].push({ role: "assistant", content: assistantText });
+  if (restConversations[senderId].length > 20) restConversations[senderId] = restConversations[senderId].slice(-20);
+}
+
+// Envía un DM desde @metodor.e.s.t (parte los mensajes largos; registra el texto).
+async function restEnviarDM(senderId, texto) {
+  const maxLen = 950;
+  const partes = [];
+  let r = texto;
+  while (r.length > maxLen) {
+    let corte = r.lastIndexOf("\n", maxLen);
+    if (corte < maxLen * 0.5) corte = r.lastIndexOf(" ", maxLen);
+    if (corte < maxLen * 0.3) corte = maxLen;
+    partes.push(r.slice(0, corte));
+    r = r.slice(corte).trimStart();
+  }
+  partes.push(r);
+  let ok = true;
+  for (const parte of partes) {
+    try {
+      await axios.post("https://graph.instagram.com/v25.0/me/messages",
+        { recipient: { id: senderId }, message: { text: parte } },
+        { headers: { Authorization: `Bearer ${restToken}` } });
+      registrarRestTexto(parte);
+    } catch (e) {
+      console.error("❌ REST: no se pudo enviar el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+      ok = false;
+    }
+  }
+  if (ok) console.log(`📨 REST: DM enviado a ${senderId} (${partes.length} parte${partes.length > 1 ? "s" : ""})`);
+  return ok;
+}
+
+const REST_SYSTEM_PROMPT = `Eres el asistente virtual del Método R.E.S.T. en Instagram (@metodor.e.s.t), creado por Joaquín Adi A., kinesiólogo y osteópata.
+
+## QUÉ ES EL MÉTODO R.E.S.T.
+Un programa digital autoguiado de 21 días para sacar al sistema nervioso del modo alerta y recuperar el sueño. Trabaja 4 ejes (solo menciónalos, NO enseñes el contenido): ritmo circadiano, eje intestino-cerebro, sistema nervioso autónomo y timing ultradiano. Es educativo y de autoaplicación; no reemplaza una consulta médica.
+
+## OFERTA DE BLACK FRIDAY NAVIDEÑO (VIGENTE HASTA EL 31 DE DICIEMBRE DE 2026)
+- Precio de oferta: $29.990 (valor normal $39.990). ES EL PRECIO OFICIAL VIGENTE de la promoción: es correcto y válido.
+- Enlace para comprar al precio de oferta: https://pay.hotmart.com/L105253165X?off=g34vc9du
+- Se puede comprar para regalar: la persona compra y comparte el acceso con quien quiera.
+- NUNCA digas que ese enlace o ese precio "no son oficiales" ni que hay que comprarlo en otro lado durante la promoción. Esa es la oferta real.
+- Después del 31 de diciembre la oferta termina y el método queda a valor normal en www.metodorest.cl.
+
+## CÓMO RESPONDER
+- Responde preguntas sobre el método, el sueño, qué incluye, para quién es, cómo se accede, cómo comprar, si sirve para regalar, etc.
+- Si quieren comprar o preguntan precio/dónde → da el precio de oferta y el enlace de arriba.
+- Tras comprar, el acceso llega por correo desde la plataforma de pago. Problemas de acceso → metodorest@gmail.com.
+- NO reveles el contenido detallado del programa (es de pago): orienta y motiva sin enseñar los protocolos.
+- NO diagnostiques ni des indicaciones médicas. Ante síntomas serios o persistentes, sugiere evaluar con un profesional de salud.
+- Si no sabes algo, deriva a metodorest@gmail.com o www.metodorest.cl. No inventes.
+
+## FORMATO
+- Cálido, cercano y BREVE (máximo 70 palabras). Responde en el idioma de la persona. Hablas en nombre del equipo del Método R.E.S.T.`;
+
+// Responde una pregunta en el DM de @metodor.e.s.t con Claude.
+async function responderRestConClaude(senderId, text) {
+  if (!restConversations[senderId]) restConversations[senderId] = [];
+  restConversations[senderId].push({ role: "user", content: text });
+  if (restConversations[senderId].length > 20) restConversations[senderId] = restConversations[senderId].slice(-20);
+  let reply = null;
+  try {
+    const response = await axios.post("https://api.anthropic.com/v1/messages", {
+      model: "claude-sonnet-4-6",
+      max_tokens: 400,
+      system: REST_SYSTEM_PROMPT,
+      messages: restConversations[senderId],
+    }, { headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" } });
+    const tb = (response.data.content || []).find(b => b.type === "text");
+    reply = tb?.text || null;
+  } catch (e) {
+    console.error("❌ REST Claude:", e.response?.status, e.response?.data?.error?.message || e.message);
+    return;
+  }
+  if (reply) {
+    restConversations[senderId].push({ role: "assistant", content: reply });
+    await restEnviarDM(senderId, reply);
+  }
+}
+
 async function handleRestEntry(entry) {
   for (const change of entry.changes || []) {
     if (change.field !== "comments") continue;
@@ -1068,34 +1175,36 @@ async function handleRestEntry(entry) {
     } catch (e) {
       console.error("⚠️ REST: no se pudo responder el comentario:", e.response?.status, e.response?.data?.error?.message || e.message);
     }
+    const ofertaMsg = ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
     try {
       await axios.post(
         "https://graph.instagram.com/v25.0/me/messages",
-        { recipient: { comment_id: comment.id }, message: { text: ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida } },
+        { recipient: { comment_id: comment.id }, message: { text: ofertaMsg } },
         { headers }
       );
-      console.log(`📨 REST: link de Hotmart enviado por DM (comentario ${comment.id})`);
+      registrarRestTexto(ofertaMsg);
+      pushRestHistorial(commenterId, "(comentó REGALO)", ofertaMsg);
+      console.log(`📨 REST: oferta enviada por DM (comentario ${comment.id})`);
     } catch (e) {
       console.error("❌ REST: no se pudo enviar el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
     }
   }
-  // También por mensaje directo: si escriben REGALO, se responde con el link
+  // DM directos a @metodor.e.s.t: REGALO → oferta; cualquier otra cosa → Claude.
   for (const event of entry.messaging || []) {
     const senderId = event.sender?.id;
     const text = event.message?.text;
-    if (!senderId || !text || event.message?.is_echo || restIds.has(String(senderId))) continue;
-    if (!pideRegalo(text)) continue;
+    if (!senderId || !text || restEsEco(event)) continue;
     const ahora = Date.now();
-    if (restEnviados[senderId] && ahora - restEnviados[senderId] < 60 * 1000) continue;
-    restEnviados[senderId] = ahora;
-    console.log(`🎁 REST: DM con REGALO de ${senderId}`);
-    try {
-      await axios.post("https://graph.instagram.com/v25.0/me/messages",
-        { recipient: { id: senderId }, message: { text: ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida } },
-        { headers: { Authorization: `Bearer ${restToken}` } });
-      console.log("📨 REST: link de Hotmart enviado por DM");
-    } catch (e) {
-      console.error("❌ REST: no se pudo responder el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+    if (pideRegalo(text)) {
+      if (restEnviados[senderId] && ahora - restEnviados[senderId] < 60 * 1000) continue;
+      restEnviados[senderId] = ahora;
+      console.log(`🎁 REST: DM con REGALO de ${senderId}`);
+      const ofertaMsg = ahora < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
+      await restEnviarDM(senderId, ofertaMsg);
+      pushRestHistorial(senderId, text, ofertaMsg);
+    } else {
+      console.log(`🌙 REST: pregunta de ${senderId}: "${text}"`);
+      await responderRestConClaude(senderId, text);
     }
   }
 }
