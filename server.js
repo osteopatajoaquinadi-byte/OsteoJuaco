@@ -1020,6 +1020,23 @@ async function cargarIdsRest() {
     console.error("❌ REST: el token no sirve:", e.response?.status, e.response?.data?.error?.message || e.message);
   }
 }
+// Ids de la cuenta principal (@osteopatajoaquinadi). Meta usa varios números
+// para una misma cuenta; se cargan todos al arrancar para enrutar bien los webhooks.
+const principalIds = new Set([String(INSTAGRAM_ACCOUNT_ID || "")]);
+async function cargarIdsPrincipal() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/v25.0/me", {
+      params: { fields: "user_id,id,username" },
+      headers: { Authorization: `Bearer ${currentPageToken}` },
+      timeout: 10000,
+    });
+    [data.user_id, data.id].filter(Boolean).forEach((x) => principalIds.add(String(x)));
+    console.log(`👤 Cuenta principal @${data.username} (ids ${[...principalIds].join(", ")})`);
+  } catch (e) {
+    console.error("⚠️ No se pudieron cargar los ids de la cuenta principal:", e.response?.status, e.message);
+  }
+}
+
 const pideRegalo = (t) => new RegExp(`(^|[^a-z0-9])${REST_OFERTA.keyword}s?($|[^a-z0-9])`).test(sinTildes((t || "").toLowerCase().trim()));
 
 const REST_OFERTA = {
@@ -1104,11 +1121,15 @@ app.post("/webhook", async (req, res) => {
   res.sendStatus(200);
 
   for (const entry of body.entry || []) {
-    if (restActivo() && String(entry.id) !== String(INSTAGRAM_ACCOUNT_ID)) {
-      console.log(`📥 Evento de la cuenta ${entry.id}${esRest(entry.id) ? " (REST)" : " (no reconocida)"}`);
+    if (restActivo() && !principalIds.has(String(entry.id))) {
+      console.log(`📥 Evento de la cuenta ${entry.id}${esRest(entry.id) ? " (REST)" : " (no principal → REST)"}`);
     }
-    if (esRest(entry.id)) {
-      handleRestEntry(entry).catch(err => console.error("❌ REST:", err.message));
+    // Claude (asistente principal) SOLO atiende la cuenta principal. La cuenta de
+    // @metodor.e.s.t —o cualquier otra cuando REST está activo, aunque su id no
+    // haya quedado en restIds— la maneja handleRestEntry, que solo responde a
+    // REGALO. Así el bot NUNCA contesta en @metodor.e.s.t contradiciendo la oferta.
+    if (esRest(entry.id) || (restActivo() && !principalIds.has(String(entry.id)))) {
+      if (restActivo()) handleRestEntry(entry).catch(err => console.error("❌ REST:", err.message));
       continue;
     }
     // ── Procesar COMENTARIOS (lead magnets) ─────────────────
@@ -1577,6 +1598,7 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 OsteoJuaco v2.0 corriendo en puerto ${PORT}`);
   iniciarAutoRenovacionToken();
+  cargarIdsPrincipal();
   if (restActivo()) {
     cargarIdsRest();
     setInterval(renovarTokenRest, UN_DIA_MS);
