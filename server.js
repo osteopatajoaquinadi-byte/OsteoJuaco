@@ -1006,6 +1006,16 @@ async function cargarIdsRest() {
     });
     [data.user_id, data.id].filter(Boolean).forEach((x) => restIds.add(String(x)));
     console.log(`🌙 REST: token de @${data.username} OK (ids ${[...restIds].join(", ")})`);
+    // Suscribe la cuenta a los webhooks de la app (lo mismo que el interruptor de
+    // Meta). Sin esto, Meta no le avisa al bot de los comentarios ni de los DM.
+    try {
+      const r = await axios.post("https://graph.instagram.com/v25.0/me/subscribed_apps", null, {
+        params: { subscribed_fields: "comments,messages" }, headers: { Authorization: `Bearer ${restToken}` }, timeout: 10000,
+      });
+      console.log(`🔔 REST: webhooks de comentarios y mensajes ${r.data?.success ? "activados" : "sin confirmar"}`);
+    } catch (e) {
+      console.error("❌ REST: no se pudieron activar los webhooks:", e.response?.status, e.response?.data?.error?.message || e.message);
+    }
   } catch (e) {
     console.error("❌ REST: el token no sirve:", e.response?.status, e.response?.data?.error?.message || e.message);
   }
