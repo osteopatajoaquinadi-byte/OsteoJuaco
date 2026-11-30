@@ -1326,6 +1326,17 @@ app.post("/webhook", async (req, res) => {
 
       console.log(`📩 Mensaje de ${senderId}: ${text}`);
 
+      // REGALO por DM: link de Hotmart de Black Friday, sin pasar por el asistente
+      if (pideRegalo(text)) {
+        try {
+          await sendInstagramMessage(senderId, Date.now() < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida);
+          console.log(`🎁 REGALO por DM: link de Hotmart enviado a ${senderId}`);
+        } catch (e) {
+          console.error("❌ REGALO por DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+        }
+        continue;
+      }
+
       try {
         // Inicializar historial
         if (!conversations[senderId]) conversations[senderId] = [];
@@ -1521,6 +1532,15 @@ const LEAD_MAGNETS = {
     dmLink: "Puedes agendar tu evaluación en Clínica Sakros (Viña del Mar) aquí 👉 https://www.sakros.cl/reserva",
     dmText: "¡Hola! 🙌 Si llevas tiempo con dolor, el primer paso es una buena evaluación: entender qué lo está manteniendo, no solo dónde duele.\n\nPuedes agendar tu evaluación en Clínica Sakros (Viña del Mar) aquí 👉 https://www.sakros.cl/reserva",
     dmFollowUp: "¿Prefieres coordinar por WhatsApp? Escríbenos al +56 9 4539 9692 📲",
+  },
+  // REGALO: el mismo link de Hotmart de Black Friday que en @metodor.e.s.t
+  regalo: {
+    wholeWord: true,
+    images: [],
+    pdf: null,
+    commentReply: "¡Te lo envío al DM! 🎁",
+    get dmText() { return Date.now() < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida; },
+    dmFollowUp: null,
   },
   kine: {
     wholeWord: true,
