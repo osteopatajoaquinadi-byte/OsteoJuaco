@@ -124,6 +124,7 @@ async function introPersonalizada(caption, keyword) {
 function contextoParaClaude(userId) {
   const c = postContext[userId];
   if (!c || Date.now() - c.at > CONTEXTO_POST_MS) return "";
+  if (c.historia) return `\n\n## CONTEXTO DE ESTA PERSONA\nRespondió una historia de Joaquín. Esto decía la historia:\n«${c.caption}»\nResponde en coherencia con la historia, sin agregar datos que no estén ahí. Si pregunta algo de salud personal, invítala a evaluarse.`;
   return `\n\n## CONTEXTO DE ESTA PERSONA\nLlegó comentando «${c.keyword.toUpperCase()}» en esta publicación de Joaquín:\n«${c.caption}»\nSi pregunta por el tema de la publicación, responde en coherencia con lo que dice ahí, sin agregar datos que no estén.`;
 }
 
@@ -987,6 +988,59 @@ app.get("/webhook", (req, res) => {
   }
 });
 
+// ── Historias interactivas ("¿Sabías que…?" y preguntas simples) ─────
+// historias.json trae, por cuenta y fecha, la pregunta, las opciones, la
+// respuesta correcta, la explicación y la referencia. Cuando alguien responde
+// una historia (A/B/C, SÍ/NO) o escribe la palabra del estudio, el bot contesta
+// con ese texto ya revisado. Si escribe otra cosa, el asistente responde con la
+// historia como contexto.
+const HISTORIAS = (() => {
+  try { return JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "historias.json"), "utf8")); }
+  catch (e) { console.error("⚠️ historias.json:", e.message); return []; }
+})();
+const normH = (t) => sinTildes(String(t || "").toLowerCase()).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+
+function historiaVigente(cuenta) {
+  const ahora = Date.now();
+  const lista = HISTORIAS.filter((h) => h.cuenta === cuenta && Date.parse(h.desde) <= ahora && ahora - Date.parse(h.desde) < 26 * 3600 * 1000);
+  return lista.sort((a, b) => Date.parse(b.desde) - Date.parse(a.desde))[0] || null;
+}
+
+function fuenteHistoria(h) {
+  return `📚 ${h.ref}. ${h.ref_t} ${h.ref_j}. https://doi.org/${h.doi}`;
+}
+
+function resumenHistoria(h) {
+  if (h.tipo !== "ref") return h.p;
+  return `${h.p} Opciones: ${h.opts.map((o, i) => "ABC"[i] + ") " + o).join(", ")}. Respuesta: ${h.r_titulo} ${h.r} ${h.ojo} Fuente: ${h.ref}. ${h.ref_j}.`;
+}
+
+// Devuelve el texto a enviar, o null si la respuesta no es una opción conocida
+function respuestaHistoria(h, texto) {
+  const t = normH(texto);
+  if (h.tipo === "ref") {
+    let idx = -1;
+    const m = t.match(/^(?:la |opcion )?([abc])$/);
+    if (m) idx = "abc".indexOf(m[1]);
+    else idx = h.opts.findIndex((o) => normH(o) === t);
+    if (idx >= 0 && idx < h.opts.length) {
+      const bien = idx === h.ok;
+      return (bien ? `¡Correcto! ✅ ${h.r_titulo}` : `Buena pregunta para pensar 🙂 La respuesta es: ${h.opts[h.ok]}.`) +
+        `\n\n${h.r}\n\n${h.ojo}\n\n${fuenteHistoria(h)}\n\n¿Te pasa algo parecido? Cuéntame y lo vemos.`;
+    }
+    return null;
+  }
+  if (/^(si|sii+|sip|claro|obvio|si me paso|si po)$/.test(t)) return h.si;
+  if (/^(no|nop|nope|para nada|nunca)$/.test(t)) return h.no;
+  return null;
+}
+
+// Palabra del estudio (GLUTEO, CUELLO…): vale por DM en cualquier momento
+function historiaPorPalabra(cuenta, texto) {
+  const t = normH(texto);
+  return HISTORIAS.find((h) => h.cuenta === cuenta && h.palabra && normH(h.palabra) === t) || null;
+}
+
 // ── @metodor.e.s.t: oferta de Black Friday navideño ──────────
 // Segunda cuenta de Instagram. Solo atiende comentarios: si alguien comenta
 // REGALO en un post de @metodor.e.s.t, le responde el comentario y le manda por
@@ -1325,6 +1379,29 @@ app.post("/webhook", async (req, res) => {
       }
 
       console.log(`📩 Mensaje de ${senderId}: ${text}`);
+
+      // Respuestas a historias y palabra del estudio
+      {
+        const porPalabra = historiaPorPalabra("juaco", text);
+        const esRespuestaHistoria = !!event.message?.reply_to?.story;
+        const h = porPalabra || (esRespuestaHistoria ? historiaVigente("juaco") : null);
+        if (h) {
+          const resp = porPalabra
+            ? `Aquí va el resumen 📖\n\n${h.r_titulo} ${h.r}\n\n${h.ojo}\n\n${fuenteHistoria(h)}`
+            : respuestaHistoria(h, text);
+          postContext[senderId] = { historia: true, keyword: "historia", caption: resumenHistoria(h), at: Date.now() };
+          if (resp) {
+            try {
+              await sendInstagramMessage(senderId, resp);
+              console.log(`📖 Historia "${h.tema || h.p}": respuesta enviada a ${senderId}`);
+            } catch (e) {
+              console.error("❌ Historia:", e.response?.status, e.response?.data?.error?.message || e.message);
+            }
+            continue;
+          }
+          // Texto libre: sigue al asistente, con la historia como contexto
+        }
+      }
 
       // REGALO por DM: link de Hotmart de Black Friday, sin pasar por el asistente
       if (pideRegalo(text)) {
