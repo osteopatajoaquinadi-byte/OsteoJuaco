@@ -1,0 +1,165 @@
+[
+ {
+  "fecha": "2026-12-07",
+  "tipo": "ref",
+  "tema": "GLÚTEO Y ESPALDA",
+  "p": "¿Qué músculo suele estar más débil en el dolor lumbar crónico?",
+  "opts": [
+   "Glúteo medio",
+   "Bíceps",
+   "Pantorrilla"
+  ],
+  "ok": 0,
+  "r_titulo": "El glúteo medio.",
+  "r": "Se comparó a 150 personas con dolor lumbar crónico con 75 sin dolor. En el grupo con dolor, el glúteo medio estaba más débil, y esa debilidad fue uno de los factores que predijo el dolor.",
+  "ojo": "Es una asociación: no prueba que la debilidad cause el dolor. Por eso evaluamos antes de indicar ejercicios.",
+  "ref": "Cooper NA, Scavo KM, Strickland KJ, et al. (2016)",
+  "ref_t": "Prevalence of gluteus medius weakness in people with chronic low back pain compared to healthy controls.",
+  "ref_j": "European Spine Journal, 25(4), 1258–1265",
+  "doi": "10.1007/s00586-015-4027-6",
+  "palabra": "GLUTEO",
+  "cuenta": "juaco",
+  "desde": "2026-12-07T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-08",
+  "tipo": "simple",
+  "p": "¿Te ha dolido la cabeza esta semana?",
+  "si": "Gracias por contarme. Si te pasa seguido, vale la pena ver de dónde viene: a veces el origen está en el cuello o en cómo estás durmiendo. ¿Quieres que te cuente cómo lo evaluamos?",
+  "no": "¡Qué bueno! Que siga así. Si algún día aparece seguido, escríbeme y lo vemos.",
+  "cuenta": "juaco",
+  "desde": "2026-12-08T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-09",
+  "tipo": "ref",
+  "tema": "CUELLO Y CEFALEA",
+  "p": "¿Algunos dolores de cabeza pueden venir del cuello?",
+  "opts": [
+   "Sí",
+   "No"
+  ],
+  "ok": 0,
+  "r_titulo": "Sí: se llama cefalea cervicogénica.",
+  "r": "En un estudio con 200 personas, la terapia manual y un programa de ejercicio específico redujeron la frecuencia y la intensidad del dolor de cabeza. El efecto se mantuvo a los 12 meses.",
+  "ojo": "No todo dolor de cabeza viene del cuello: primero hay que evaluar de dónde viene el tuyo.",
+  "ref": "Jull G, Trott P, Potter H, et al. (2002)",
+  "ref_t": "A randomized controlled trial of exercise and manipulative therapy for cervicogenic headache.",
+  "ref_j": "Spine, 27(17), 1835–1843",
+  "doi": "10.1097/00007632-200209010-00004",
+  "palabra": "CUELLO",
+  "cuenta": "juaco",
+  "desde": "2026-12-09T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-10",
+  "tipo": "simple",
+  "p": "¿Tienes hinchazón o estreñimiento seguido?",
+  "si": "Gracias por contarme. El intestino y el sistema nervioso están muy conectados: el estrés, el sueño y la alimentación influyen. Si quieres, te cuento cómo lo abordamos en consulta.",
+  "no": "¡Bien! Un intestino tranquilo ayuda a todo lo demás, incluido el sueño.",
+  "cuenta": "juaco",
+  "desde": "2026-12-10T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-11",
+  "tipo": "ref",
+  "tema": "SUEÑO Y DOLOR",
+  "p": "Después de una mala noche, ¿el dolor se siente…?",
+  "opts": [
+   "Más fuerte",
+   "Igual"
+  ],
+  "ok": 0,
+  "r_titulo": "Más fuerte.",
+  "r": "Dormir mal baja el umbral de dolor: estímulos que antes no dolían empiezan a doler. Incluso los cambios pequeños en la calidad del sueño de una noche a otra se reflejaron en más o menos dolor al día siguiente.",
+  "ojo": "Por eso, cuando hay dolor persistente, también revisamos cómo estás durmiendo.",
+  "ref": "Krause AJ, Prather AA, Wager TD, Lindquist MA, Walker MP (2019)",
+  "ref_t": "The Pain of Sleep Loss: A Brain Characterization in Humans.",
+  "ref_j": "Journal of Neuroscience, 39(12), 2291–2300",
+  "doi": "10.1523/JNEUROSCI.2408-18.2018",
+  "palabra": "SUENO",
+  "cuenta": "juaco",
+  "desde": "2026-12-11T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-14",
+  "tipo": "ref",
+  "tema": "LUMBAGO AGUDO",
+  "p": "Con un lumbago agudo, ¿qué te recupera más rápido?",
+  "opts": [
+   "Reposo en cama",
+   "Seguir con tu actividad normal"
+  ],
+  "ok": 1,
+  "r_titulo": "Seguir con tu actividad normal.",
+  "r": "En 186 personas con dolor lumbar agudo, quienes siguieron con sus actividades dentro de lo que el dolor permitía se recuperaron más rápido que quienes hicieron 2 días de reposo en cama o ejercicios de movilidad de espalda.",
+  "ojo": "Si el dolor viene con fiebre, pérdida de fuerza u hormigueo, consulta antes.",
+  "ref": "Malmivaara A, Häkkinen U, Aro T, et al. (1995)",
+  "ref_t": "The treatment of acute low back pain: bed rest, exercises, or ordinary activity?",
+  "ref_j": "New England Journal of Medicine, 332(6), 351–355",
+  "doi": "10.1056/NEJM199502093320602",
+  "palabra": "REPOSO",
+  "cuenta": "juaco",
+  "desde": "2026-12-14T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-15",
+  "tipo": "simple",
+  "p": "¿Pasas más de 6 horas al día sentado?",
+  "si": "Te entiendo, nos pasa a muchos. No se trata de estar perfecto sentado, sino de moverte seguido: pararte y caminar unos minutos cada hora ya ayuda.",
+  "no": "¡Bien! Moverte durante el día es de lo mejor que puedes hacer por tu espalda.",
+  "cuenta": "juaco",
+  "desde": "2026-12-15T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-16",
+  "tipo": "ref",
+  "tema": "CAMINAR Y ESPALDA",
+  "p": "Después de un lumbago, ¿caminar ayuda a que no vuelva?",
+  "opts": [
+   "Sí",
+   "No"
+  ],
+  "ok": 0,
+  "r_titulo": "Sí, lo retrasa.",
+  "r": "En 701 personas que se habían recuperado de un dolor lumbar, un programa de caminata progresiva con educación retrasó la recaída: 208 días en promedio, contra 112 en quienes no hicieron el programa.",
+  "ojo": "El programa fue guiado por fisioterapeutas y aumentaba de a poco: no es salir a caminar 2 horas de golpe.",
+  "ref": "Pocovi NC, Lin CC, French SD, et al. (2024)",
+  "ref_t": "Effectiveness and cost-effectiveness of an individualised, progressive walking and education intervention for the prevention of low back pain recurrence in Australia (WalkBack): a randomised controlled trial.",
+  "ref_j": "The Lancet, 404(10448), 134–144",
+  "doi": "10.1016/S0140-6736(24)00755-4",
+  "palabra": "CAMINAR",
+  "cuenta": "juaco",
+  "desde": "2026-12-16T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-17",
+  "tipo": "simple",
+  "p": "¿Dormiste más de 7 horas anoche?",
+  "si": "¡Bien! Dormir bien también baja la sensibilidad al dolor. Que siga así.",
+  "no": "Te entiendo. Si te pasa seguido, vale la pena revisarlo: dormir poco hace que el dolor se sienta más fuerte.",
+  "cuenta": "juaco",
+  "desde": "2026-12-17T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-18",
+  "tipo": "ref",
+  "tema": "CEFALEA EN RACIMOS",
+  "p": "En la cefalea en racimos, ¿qué puede cortar una crisis en 15 minutos?",
+  "opts": [
+   "Oxígeno a alto flujo",
+   "Un café"
+  ],
+  "ok": 0,
+  "r_titulo": "El oxígeno a alto flujo.",
+  "r": "En un estudio con 109 personas con cefalea en racimos, el oxígeno al 100 % durante 15 minutos dejó sin dolor el 78 % de las crisis, contra el 20 % con aire.",
+  "ojo": "Es un tratamiento médico que indica un especialista, y sirve para la cefalea en racimos, no para cualquier dolor de cabeza.",
+  "ref": "Cohen AS, Burns B, Goadsby PJ (2009)",
+  "ref_t": "High-flow oxygen for treatment of cluster headache: a randomized trial.",
+  "ref_j": "JAMA, 302(22), 2451–2457",
+  "doi": "10.1001/jama.2009.1855",
+  "palabra": "OXIGENO",
+  "cuenta": "juaco",
+  "desde": "2026-12-18T16:00:00Z"
+ }
+]
