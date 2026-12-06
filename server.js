@@ -1192,7 +1192,7 @@ El método está a su valor normal en www.metodorest.cl. Si preguntan por precio
 
 // Prompt del cerebro de @metodor.e.s.t. Mantiene las mismas restricciones de siempre
 // (orientar sin enseñar, no revelar el ebook, no diagnosticar) y arma la oferta dinámica.
-function construirRestSystemPrompt() {
+function construirRestSystemPrompt(ctxHistoria) {
   return `Eres el asistente virtual del Método R.E.S.T. en Instagram (@metodor.e.s.t), creado por Joaquín Adi A., kinesiólogo y osteópata. Hablas en nombre del equipo del Método R.E.S.T.
 
 ## TU ROL — NO LO OLVIDES
@@ -1211,13 +1211,14 @@ ${bloqueOfertaRest()}
 
 ## SI NO SABES ALGO
 Deriva a metodorest@gmail.com o www.metodorest.cl. No inventes. Tras la compra, el acceso llega por correo desde la plataforma de pago; problemas de acceso → metodorest@gmail.com.
+${ctxHistoria ? `\n## CONTEXTO: LA PERSONA RESPONDE A UNA HISTORIA DE @metodor.e.s.t\n${ctxHistoria}\nResponde coherente con esa historia. Si quiere saber qué afecta su sueño, invítala al test gratis: metodorest.cl/test-sueno\n` : ""}
 
 ## FORMATO
 Cálido, cercano y BREVE (máximo 70 palabras). Responde en el idioma de la persona. Prioriza ayudar con la duda de sueño; habla de precio o compra SOLO si preguntan por eso.`;
 }
 
 // Responde una pregunta en el DM de @metodor.e.s.t con Claude.
-async function responderRestConClaude(senderId, text) {
+async function responderRestConClaude(senderId, text, ctxHistoria) {
   if (!restConversations[senderId]) restConversations[senderId] = [];
   restConversations[senderId].push({ role: "user", content: text });
   if (restConversations[senderId].length > 20) restConversations[senderId] = restConversations[senderId].slice(-20);
@@ -1226,7 +1227,7 @@ async function responderRestConClaude(senderId, text) {
     const response = await axios.post("https://api.anthropic.com/v1/messages", {
       model: REST_MODEL,
       max_tokens: 400,
-      system: construirRestSystemPrompt(),
+      system: construirRestSystemPrompt(ctxHistoria),
       messages: restConversations[senderId],
     }, { headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" } });
     const tb = (response.data.content || []).find(b => b.type === "text");
@@ -1286,8 +1287,21 @@ async function handleRestEntry(entry) {
       await restEnviarDM(senderId, ofertaMsg);
       pushRestHistorial(senderId, text, ofertaMsg);
     } else {
+      // Respuesta a una historia: se usa la historia vigente de REST (historias.json, cuenta "rest").
+      let ctx = null;
+      const h = historiaPorPalabra("rest", text) || (event.message?.reply_to?.story ? historiaVigente("rest") : null);
+      if (h) {
+        const fija = respuestaHistoria(h, text);
+        if (fija) {
+          console.log(`📖 REST: respuesta a historia de ${senderId}`);
+          pushRestHistorial(senderId, text, fija);
+          await restEnviarDM(senderId, fija);
+          continue;
+        }
+        ctx = resumenHistoria(h);
+      }
       console.log(`🌙 REST: pregunta de ${senderId}: "${text}"`);
-      await responderRestConClaude(senderId, text);
+      await responderRestConClaude(senderId, text, ctx);
     }
   }
 }

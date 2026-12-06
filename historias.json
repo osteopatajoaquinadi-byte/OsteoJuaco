@@ -161,5 +161,312 @@
   "palabra": "OXIGENO",
   "cuenta": "juaco",
   "desde": "2026-12-18T16:00:00Z"
+ },
+ {
+  "fecha": "2026-12-09",
+  "tipo": "ref",
+  "tema": "ESGUINCE DE TOBILLO",
+  "p": "Te torciste el tobillo. ¿Qué te ayuda a recuperar la función más rápido la primera semana?",
+  "opts": [
+   "Reposo total",
+   "Ejercicio guiado temprano",
+   "Solo hielo"
+  ],
+  "ok": 1,
+  "r_titulo": "Ejercicio guiado desde la primera semana.",
+  "r": "En 101 personas con un esguince leve o moderado, quienes hicieron ejercicio terapéutico desde la primera semana recuperaron mejor la función del tobillo que quienes siguieron el reposo con hielo, compresión y elevación.",
+  "ojo": "No hubo diferencias en dolor ni en hinchazón, y era para esguinces leves y moderados. Si no puedes apoyar el pie, primero una evaluación.",
+  "ref": "Bleakley CM, O'Connor SR, Tully MA, et al. (2010)",
+  "ref_t": "Effect of accelerated rehabilitation on function after ankle sprain: randomised controlled trial.",
+  "ref_j": "BMJ, 340, c1964",
+  "doi": "10.1136/bmj.c1964",
+  "palabra": "TOBILLO",
+  "cuenta": "sakros",
+  "desde": "2026-12-09T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-10",
+  "tipo": "simple",
+  "p": "¿Te has torcido el tobillo más de una vez?",
+  "si": "Gracias por contarme. Cuando se repite, muchas veces falta recuperar el equilibrio y la fuerza del tobillo, no solo que deje de doler. Si quieres, lo evaluamos en la clínica: www.sakros.cl/reserva",
+  "no": "¡Bien! Para que siga así, el equilibrio en una pierna es un gran aliado. Si algún día te pasa, escríbenos.",
+  "cuenta": "sakros",
+  "desde": "2026-12-10T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-11",
+  "tipo": "ref",
+  "tema": "ARTROSIS DE RODILLA",
+  "p": "Si tienes artrosis de rodilla, ¿qué hace el ejercicio?",
+  "opts": [
+   "Desgasta más la rodilla",
+   "Reduce el dolor y mejora la función",
+   "No cambia nada"
+  ],
+  "ok": 1,
+  "r_titulo": "Reduce el dolor y mejora la función.",
+  "r": "Una revisión Cochrane de 54 estudios encontró que el ejercicio terapéutico reduce el dolor de rodilla y mejora la función en personas con artrosis, con un efecto parecido al de los antiinflamatorios.",
+  "ojo": "El efecto es moderado y baja con los meses si se deja de entrenar. Funcionó mejor cuando el programa era individual.",
+  "ref": "Fransen M, McConnell S, Harmer AR, et al. (2015)",
+  "ref_t": "Exercise for osteoarthritis of the knee.",
+  "ref_j": "Cochrane Database of Systematic Reviews, CD004376",
+  "doi": "10.1002/14651858.CD004376.pub3",
+  "palabra": "RODILLA",
+  "cuenta": "sakros",
+  "desde": "2026-12-11T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-14",
+  "tipo": "simple",
+  "p": "¿Te duele la rodilla al subir o bajar escaleras?",
+  "si": "Gracias por contarme. Es una molestia muy común y suele tener que ver con cómo se reparte la carga en la rodilla. Vale la pena evaluarlo antes de que se haga crónico: www.sakros.cl/reserva",
+  "no": "¡Qué bueno! Si algún día aparece, escríbenos y lo vemos.",
+  "cuenta": "sakros",
+  "desde": "2026-12-14T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-15",
+  "tipo": "ref",
+  "tema": "PLANTILLAS Y TALÓN",
+  "p": "Dolor de talón (fascitis plantar): ¿las plantillas por sí solas alivian más que otros tratamientos?",
+  "opts": [
+   "Sí, siempre",
+   "No, por sí solas no"
+  ],
+  "ok": 1,
+  "r_titulo": "Por sí solas, no.",
+  "r": "Una revisión de 20 estudios no encontró que las plantillas, hechas a medida o prefabricadas, alivien más el dolor de talón que unas plantillas simuladas u otros tratamientos conservadores.",
+  "ojo": "Por eso una plantilla se indica después de evaluar cómo pisas, y como parte de un tratamiento, no como solución única.",
+  "ref": "Rasenberg N, Riel H, Rathleff MS, et al. (2018)",
+  "ref_t": "Efficacy of foot orthoses for the treatment of plantar heel pain: a systematic review and meta-analysis.",
+  "ref_j": "British Journal of Sports Medicine, 52(16), 1040–1046",
+  "doi": "10.1136/bjsports-2017-097892",
+  "palabra": "TALON",
+  "cuenta": "sakros",
+  "desde": "2026-12-15T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-16",
+  "tipo": "simple",
+  "p": "¿Usas o has usado plantillas?",
+  "si": "Gracias por contarme. Una buena plantilla parte de una evaluación de cómo pisas y caminas. Si quieres revisar si la tuya te sigue sirviendo, agenda en Motion and Balance: www.sakros.cl/reserva",
+  "no": "¡Perfecto! No todos las necesitan. Si tienes dolor de pie o al caminar, una evaluación te dice si te sirven o no.",
+  "cuenta": "sakros",
+  "desde": "2026-12-16T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-17",
+  "tipo": "ref",
+  "tema": "DOLOR DE HOMBRO",
+  "p": "Dolor de hombro: ¿la cirugía de descompresión funciona mejor que una cirugía placebo?",
+  "opts": [
+   "Sí, mucho mejor",
+   "No, resultados parecidos"
+  ],
+  "ok": 1,
+  "r_titulo": "No: los resultados fueron parecidos.",
+  "r": "En 313 personas con dolor de hombro de más de 3 meses, la cirugía de descompresión no fue mejor que una artroscopia sin la parte esencial de la cirugía. Y ninguna de las dos tuvo una ventaja clínicamente importante frente a no operarse.",
+  "ojo": "Eran personas que ya habían hecho ejercicio y recibido una infiltración. La decisión de operar se conversa con tu traumatólogo.",
+  "ref": "Beard DJ, Rees JL, Cook JA, et al. (2018)",
+  "ref_t": "Arthroscopic subacromial decompression for subacromial shoulder pain (CSAW): a multicentre, pragmatic, parallel group, placebo-controlled, three-group, randomised surgical trial.",
+  "ref_j": "The Lancet, 391(10118), 329–338",
+  "doi": "10.1016/S0140-6736(17)32457-1",
+  "palabra": "HOMBRO",
+  "cuenta": "sakros",
+  "desde": "2026-12-17T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-18",
+  "tipo": "simple",
+  "p": "¿Entrenas al menos 2 veces por semana?",
+  "si": "¡Bien! Si quieres que cada sesión parta con 12 minutos de preparación según cómo te mueves, mira Sakros Go: 3 entrenamientos gratis, sin tarjeta 👉 sakros.cl/sakros-go",
+  "no": "Partir es lo más difícil. Con Sakros Go entrenas en casa o en el gimnasio con un plan guiado por un kinesiólogo, y los 3 primeros entrenamientos son gratis 👉 sakros.cl/sakros-go",
+  "cuenta": "sakros",
+  "desde": "2026-12-18T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-21",
+  "tipo": "ref",
+  "tema": "ISQUIOTIBIALES",
+  "p": "¿Cuánto reducen las lesiones de isquiotibiales los programas con el ejercicio nórdico?",
+  "opts": [
+   "Casi nada",
+   "Cerca de la mitad",
+   "Las eliminan"
+  ],
+  "ok": 1,
+  "r_titulo": "Cerca de la mitad.",
+  "r": "Un metaanálisis de 15 estudios con 8.459 deportistas encontró que los programas de prevención que incluyen el ejercicio nórdico de isquiotibiales reducen estas lesiones hasta en un 51%.",
+  "ojo": "Es un ejercicio exigente: hay que aprender la técnica y progresarlo de a poco.",
+  "ref": "van Dyk N, Behan FP, Whiteley R (2019)",
+  "ref_t": "Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries: a systematic review and meta-analysis of 8459 athletes.",
+  "ref_j": "British Journal of Sports Medicine, 53(21), 1362–1370",
+  "doi": "10.1136/bjsports-2018-100045",
+  "palabra": "NORDICO",
+  "cuenta": "sakros",
+  "desde": "2026-12-21T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-22",
+  "tipo": "simple",
+  "p": "¿Calientas antes de entrenar?",
+  "si": "¡Bien! Lo ideal es que el calentamiento apunte a lo que a ti te falta: movilidad, control o activación. Eso es Prep en Sakros Go 👉 sakros.cl/sakros-go",
+  "no": "Gracias por la honestidad 🙂 Bastan 12 minutos de preparación pensados para tu cuerpo. Eso es Prep en Sakros Go, y puedes probarlo gratis 👉 sakros.cl/sakros-go",
+  "cuenta": "sakros",
+  "desde": "2026-12-22T17:00:00Z"
+ },
+ {
+  "fecha": "2026-12-09",
+  "tipo": "ref",
+  "tema": "PANTALLAS DE NOCHE",
+  "p": "Leer en una pantalla antes de dormir, en vez de un libro de papel, ¿qué hace?",
+  "opts": [
+   "Nada",
+   "Te cuesta más dormirte",
+   "Duermes más profundo"
+  ],
+  "ok": 1,
+  "r_titulo": "Te cuesta más dormirte.",
+  "r": "Al comparar leer en un dispositivo con pantalla y leer un libro de papel antes de dormir, con la pantalla las personas tardaron más en dormirse, produjeron menos melatonina, se les atrasó el reloj biológico y amanecieron menos alertas.",
+  "ojo": "Fue un estudio de laboratorio: en tu casa el efecto puede ser distinto.",
+  "ref": "Chang AM, Aeschbach D, Duffy JF, Czeisler CA (2015)",
+  "ref_t": "Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness.",
+  "ref_j": "PNAS, 112(4), 1232–1237",
+  "doi": "10.1073/pnas.1418490112",
+  "palabra": "PANTALLA",
+  "cuenta": "rest",
+  "desde": "2026-12-09T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-10",
+  "tipo": "simple",
+  "p": "¿Miras el celular ya acostado?",
+  "si": "Le pasa a la mayoría 🙂 Una idea simple: esta noche deja el celular cargando lejos de la cama y cuéntame cómo te fue. Si quieres saber qué más afecta tu sueño, haz el test gratis: metodorest.cl/test-sueno",
+  "no": "¡Muy bien! Es uno de los hábitos que más ayudan. Si igual te cuesta dormir, haz el test gratis: metodorest.cl/test-sueno",
+  "cuenta": "rest",
+  "desde": "2026-12-10T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-11",
+  "tipo": "ref",
+  "tema": "SUEÑO Y DEFENSAS",
+  "p": "Si duermes menos de 6 horas y te expones al virus del resfriado, ¿cuánto más te resfrías?",
+  "opts": [
+   "Igual que el resto",
+   "Unas 4 veces más",
+   "La mitad"
+  ],
+  "ok": 1,
+  "r_titulo": "Unas 4 veces más.",
+  "r": "A 164 adultos sanos se les midió el sueño durante una semana y luego se les expuso al virus del resfriado. Quienes dormían menos de 6 horas tuvieron unas 4 veces más probabilidad de resfriarse que quienes dormían más de 7.",
+  "ojo": "Es una asociación: dormir poco no es la única causa, pero el resultado se mantuvo aun considerando otros factores.",
+  "ref": "Prather AA, Janicki-Deverts D, Hall MH, Cohen S (2015)",
+  "ref_t": "Behaviorally Assessed Sleep and Susceptibility to the Common Cold.",
+  "ref_j": "Sleep, 38(9), 1353–1359",
+  "doi": "10.5665/sleep.4968",
+  "palabra": "RESFRIO",
+  "cuenta": "rest",
+  "desde": "2026-12-11T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-14",
+  "tipo": "simple",
+  "p": "¿Te despiertas a mitad de la noche?",
+  "si": "Gracias por contarme. Despertar de noche tiene varias causas posibles y vale la pena saber cuál es la tuya. Haz el test gratis: metodorest.cl/test-sueno",
+  "no": "¡Qué bueno! Dormir de corrido es una gran señal. Si algo cambia, aquí estamos.",
+  "cuenta": "rest",
+  "desde": "2026-12-14T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-15",
+  "tipo": "ref",
+  "tema": "CAFÉ Y SUEÑO",
+  "p": "Un café cargado 6 horas antes de dormir, ¿afecta tu sueño?",
+  "opts": [
+   "No, ya pasó su efecto",
+   "Sí, lo sigue afectando"
+  ],
+  "ok": 1,
+  "r_titulo": "Sí, lo sigue afectando.",
+  "r": "En un estudio, 400 mg de cafeína (como 3 o 4 cafés) tomados 0, 3 o 6 horas antes de acostarse alteraron el sueño en los tres casos, comparados con un placebo.",
+  "ojo": "Fue una sola dosis alta, y cada persona metaboliza la cafeína distinto.",
+  "ref": "Drake C, Roehrs T, Shambroom J, Roth T (2013)",
+  "ref_t": "Caffeine effects on sleep taken 0, 3, or 6 hours before going to bed.",
+  "ref_j": "Journal of Clinical Sleep Medicine, 9(11), 1195–1200",
+  "doi": "10.5664/jcsm.3170",
+  "palabra": "CAFE",
+  "cuenta": "rest",
+  "desde": "2026-12-15T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-16",
+  "tipo": "simple",
+  "p": "¿Te demoras más de 30 minutos en quedarte dormido?",
+  "si": "Gracias por contarme. Cuando pasa seguido, tu sistema nervioso puede estar en modo alerta. Haz el test gratis y descubre qué está pasando: metodorest.cl/test-sueno",
+  "no": "¡Excelente! Dormirte en un rato razonable es buena señal.",
+  "cuenta": "rest",
+  "desde": "2026-12-16T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-17",
+  "tipo": "ref",
+  "tema": "ALCOHOL Y SUEÑO",
+  "p": "Una copa antes de dormir, ¿qué le hace al sueño?",
+  "opts": [
+   "Lo mejora toda la noche",
+   "Te duermes antes, pero la 2.ª mitad se altera",
+   "Nada"
+  ],
+  "ok": 1,
+  "r_titulo": "Te duermes antes, pero la segunda mitad se altera.",
+  "r": "Una revisión de los estudios en personas sanas encontró que el alcohol, en todas las dosis, acorta el tiempo para dormirse, pero aumenta las interrupciones en la segunda mitad de la noche y retrasa el sueño REM.",
+  "ojo": "Mientras más alcohol, más se reduce el sueño REM.",
+  "ref": "Ebrahim IO, Shapiro CM, Williams AJ, Fenwick PB (2013)",
+  "ref_t": "Alcohol and sleep I: effects on normal sleep.",
+  "ref_j": "Alcoholism: Clinical and Experimental Research, 37(4), 539–549",
+  "doi": "10.1111/acer.12006",
+  "palabra": "ALCOHOL",
+  "cuenta": "rest",
+  "desde": "2026-12-17T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-18",
+  "tipo": "simple",
+  "p": "¿Quieres probar una respiración para relajarte antes de dormir?",
+  "si": "¡Va! Respiración 4-7-8: inhala por la nariz contando 4, aguanta el aire contando 7 y bota por la boca contando 8. Repite 4 veces, sin forzar; si te mareas, para. Y si quieres saber qué más afecta tu sueño, haz el test gratis: metodorest.cl/test-sueno",
+  "no": "Sin problema 🙂 Si un día te cuesta dormir, escríbeme y te la mando.",
+  "cuenta": "rest",
+  "desde": "2026-12-18T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-21",
+  "tipo": "ref",
+  "tema": "SUEÑO Y HAMBRE",
+  "p": "Después de 2 noches durmiendo poco, ¿qué pasa con tu hambre?",
+  "opts": [
+   "Baja",
+   "Sube, sobre todo de dulces y harinas",
+   "No cambia"
+  ],
+  "ok": 1,
+  "r_titulo": "Sube, sobre todo de dulces y harinas.",
+  "r": "En 12 hombres jóvenes sanos, 2 noches durmiendo poco bajaron la leptina (la hormona de la saciedad), subieron la grelina (la del hambre) y aumentaron el hambre y el apetito, sobre todo por alimentos ricos en carbohidratos.",
+  "ojo": "Fue un estudio muy pequeño y solo con hombres jóvenes.",
+  "ref": "Spiegel K, Tasali E, Penev P, Van Cauter E (2004)",
+  "ref_t": "Sleep curtailment in healthy young men is associated with decreased leptin levels, elevated ghrelin levels, and increased hunger and appetite.",
+  "ref_j": "Annals of Internal Medicine, 141(11), 846–850",
+  "doi": "10.7326/0003-4819-141-11-200412070-00008",
+  "palabra": "HAMBRE",
+  "cuenta": "rest",
+  "desde": "2026-12-21T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-22",
+  "tipo": "simple",
+  "p": "¿Despiertas cansado aunque dormiste tus horas?",
+  "si": "Gracias por contarme. Dormir las horas no siempre es descansar. El test gratis te ayuda a ver qué puede estar fallando: metodorest.cl/test-sueno",
+  "no": "¡Muy bien! Despertar con energía es la mejor señal de que tu sueño funciona.",
+  "cuenta": "rest",
+  "desde": "2026-12-22T23:00:00Z"
  }
 ]
