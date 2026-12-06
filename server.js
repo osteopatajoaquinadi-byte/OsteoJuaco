@@ -1304,6 +1304,177 @@ async function renovarTokenRest() {
   }
 }
 
+// ── @sakros_salud: tercera cuenta ────────────────────────────
+// Responde los DM de @sakros_salud (incluidas las respuestas a historias) con un
+// prompt propio de Clínica Sakros: kinesiología, plantillas (Motion and Balance)
+// y Sakros Go. Los comentarios no se contestan. Se activa con SAKROS_ACCESS_TOKEN.
+// Si no hay token, los eventos de Sakros se ignoran (nunca pasan al bloque de REST).
+const SAKROS_ACCESS_TOKEN = process.env.SAKROS_ACCESS_TOKEN;
+let sakrosToken = SAKROS_ACCESS_TOKEN;
+const sakrosActivo = () => !!SAKROS_ACCESS_TOKEN;
+// Los dos números con que Meta identifica a @sakros_salud (user_id del panel de Meta e id de Tommy).
+const sakrosIds = new Set(["17841400494105253", "27647871358151826", String(process.env.SAKROS_INSTAGRAM_ACCOUNT_ID || "")].filter(Boolean));
+const esSakros = (id) => sakrosIds.has(String(id));
+const sakrosConversations = {};
+const sakrosSentTexts = new Map();
+const sakrosUltimo = {}; // senderId → timestamp (anti-doble respuesta)
+
+async function cargarIdsSakros() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/v25.0/me", {
+      params: { fields: "user_id,id,username" }, headers: { Authorization: `Bearer ${sakrosToken}` }, timeout: 10000,
+    });
+    [data.user_id, data.id].filter(Boolean).forEach((x) => sakrosIds.add(String(x)));
+    console.log(`🦶 Sakros: token de @${data.username} OK (ids ${[...sakrosIds].join(", ")})`);
+    try {
+      const r = await axios.post("https://graph.instagram.com/v25.0/me/subscribed_apps", null, {
+        params: { subscribed_fields: "comments,messages" }, headers: { Authorization: `Bearer ${sakrosToken}` }, timeout: 10000,
+      });
+      console.log(`🔔 Sakros: webhooks ${r.data?.success ? "activados" : "sin confirmar"}`);
+    } catch (e) {
+      console.error("❌ Sakros: no se pudieron activar los webhooks:", e.response?.status, e.response?.data?.error?.message || e.message);
+    }
+  } catch (e) {
+    console.error("❌ Sakros: el token no sirve:", e.response?.status, e.response?.data?.error?.message || e.message);
+  }
+}
+
+async function renovarTokenSakros() {
+  try {
+    const { data } = await axios.get("https://graph.instagram.com/refresh_access_token", {
+      params: { grant_type: "ig_refresh_token", access_token: sakrosToken }, timeout: 15000,
+    });
+    if (data?.access_token) { sakrosToken = data.access_token; console.log("🔄 Sakros: token renovado"); }
+  } catch (e) {
+    console.error("⚠️ Sakros: no se pudo renovar el token:", e.response?.status, e.message);
+  }
+}
+
+function sakrosEsEco(event) {
+  const m = event.message;
+  if (!m || m.is_echo) return true;
+  if (sakrosIds.has(String(event.sender?.id))) return true;
+  if (m.text && sakrosSentTexts.has(m.text.trim())) return true;
+  return false;
+}
+
+async function sakrosEnviarDM(senderId, texto) {
+  const partes = [];
+  let r = texto;
+  while (r.length > 950) {
+    let corte = r.lastIndexOf("\n", 950);
+    if (corte < 475) corte = r.lastIndexOf(" ", 950);
+    if (corte < 285) corte = 950;
+    partes.push(r.slice(0, corte));
+    r = r.slice(corte).trimStart();
+  }
+  partes.push(r);
+  for (const parte of partes) {
+    try {
+      await axios.post("https://graph.instagram.com/v25.0/me/messages",
+        { recipient: { id: senderId }, message: { text: parte } },
+        { headers: { Authorization: `Bearer ${sakrosToken}` } });
+      sakrosSentTexts.set(parte.trim(), Date.now());
+    } catch (e) {
+      console.error("❌ Sakros: no se pudo enviar el DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+      return false;
+    }
+  }
+  for (const [t, cuando] of sakrosSentTexts) if (Date.now() - cuando > RECIENTE_MS) sakrosSentTexts.delete(t);
+  console.log(`📨 Sakros: DM enviado a ${senderId}`);
+  return true;
+}
+
+// Sakros Go: precios de Black Friday navideño hasta el 31 de diciembre (hora de Chile).
+const SAKROS_GO = {
+  link: "https://sakros.cl/sakros-go",
+  bfHasta: new Date("2027-01-01T03:00:00Z"),
+};
+function bloqueSakrosGo() {
+  const bf = Date.now() < SAKROS_GO.bfHasta.getTime();
+  return `## SAKROS GO (app de entrenamiento guiada por kinesiólogo)
+- Evaluación de movimiento: la persona graba 7 pruebas con su teléfono, Joaquín las revisa y arma un plan de 8 semanas.
+- Cada ejercicio tiene video de Joaquín. Antes de entrenar hay 12 minutos de Prep (movilidad, correctivos y activación) según su evaluación. La sesión se ajusta a cómo llega cada día (sueño, energía, molestias).
+- Entre 30 y 70 minutos, 1, 2 o 3 veces por semana, en casa (sin implementos o con lo básico: una silla, la pared y una banda) o en el gimnasio.
+- Planes: Entrenamiento (incluye Prep) o solo Prep, para quien ya tiene su rutina.
+${bf ? `- Precio Black Friday navideño, hasta el 31 de diciembre: Entrenamiento $20.990 al mes (normal $25.000); Prep $9.990 al mes (normal $12.990). Anual con 2 meses gratis: Entrenamiento $209.990 y Prep $99.990. Quien se suscribe antes del 31 de diciembre mantiene el precio mientras siga suscrito.`
+     : `- Precios: Entrenamiento $25.000 al mes y Prep $12.990 al mes. Para planes anuales, deriva al link.`}
+- Empieza con 3 entrenamientos gratis, sin tarjeta: ${SAKROS_GO.link}
+- NO es para: dolor agudo o lesión reciente (primero evaluación presencial), tratar una lesión diagnosticada (eso es kinesiología), embarazo o enfermedad sin autorización de su profesional, menores de 18 sin autorización de su madre, padre o tutor.`;
+}
+
+function construirSakrosSystemPrompt(ctxHistoria) {
+  return `Eres el asistente virtual de Clínica Sakros en Instagram (@sakros_salud), en Viña del Mar, Chile. La clínica la dirige Joaquín Adi, kinesiólogo y osteópata. Hablas en nombre del equipo de Sakros.
+
+## TU ROL
+Orientas, educas en lo general y derivas. NUNCA diagnostiques ni indiques tratamientos. Ante dolor agudo, lesión reciente, síntomas que empeoran o señales de alarma, recomienda una evaluación presencial (o urgencias si corresponde).
+
+## SERVICIOS DE CLÍNICA SAKROS (agenda en https://www.sakros.cl/reserva)
+- Kinesiología: esguinces, lesiones de rodilla u hombro, tendinopatías, epicondilitis, túnel carpiano, lesiones de muñeca y mano.
+- Osteopatía: dolor de columna, dolor persistente (más de 3 meses), bruxismo y ATM, intestino irritable, acidez crónica.
+- Motion and Balance: alteraciones de la marcha, dolor de pie, evaluación del pie y plantillas. Las plantillas se indican SOLO después de una evaluación; no prometas que una plantilla va a resolver el dolor.
+- Posturología clínica: postura, sensorialidad, déficit atencional, TEA, problemas visuales funcionales, niños.
+Si es de otra ciudad, recomienda un especialista en su zona (o Sakros Go si busca entrenar con guía).
+
+${bloqueSakrosGo()}
+
+## SI NO SABES ALGO
+Precios de la clínica, horarios, convenios u otra información administrativa: deriva a la secretaria al +56945399692 o a https://www.sakros.cl/reserva. NUNCA inventes datos, precios ni respuestas clínicas.
+${ctxHistoria ? `\n## CONTEXTO: LA PERSONA RESPONDE A UNA HISTORIA DE @sakros_salud\n${ctxHistoria}\nResponde coherente con esa historia.\n` : ""}
+## FORMATO
+Español latinoamericano neutro, con tuteo (nunca voseo). Cálido, cercano y BREVE (máximo 70 palabras). Una sola pregunta o invitación al final como máximo.`;
+}
+
+async function responderSakrosConClaude(senderId, text, ctxHistoria) {
+  if (!sakrosConversations[senderId]) sakrosConversations[senderId] = [];
+  const conv = sakrosConversations[senderId];
+  conv.push({ role: "user", content: text });
+  if (conv.length > 20) sakrosConversations[senderId] = conv.slice(-20);
+  let reply = null;
+  try {
+    const response = await axios.post("https://api.anthropic.com/v1/messages", {
+      model: REST_MODEL,
+      max_tokens: 400,
+      system: construirSakrosSystemPrompt(ctxHistoria),
+      messages: sakrosConversations[senderId],
+    }, { headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" } });
+    reply = (response.data.content || []).find((b) => b.type === "text")?.text || null;
+  } catch (e) {
+    console.error("❌ Sakros Claude:", e.response?.status, e.response?.data?.error?.message || e.message);
+    return;
+  }
+  if (reply) {
+    sakrosConversations[senderId].push({ role: "assistant", content: reply });
+    await sakrosEnviarDM(senderId, reply);
+  }
+}
+
+async function handleSakrosEntry(entry) {
+  for (const event of entry.messaging || []) {
+    const senderId = event.sender?.id;
+    const text = event.message?.text;
+    if (!senderId || !text || sakrosEsEco(event)) continue;
+    const ahora = Date.now();
+    if (sakrosUltimo[senderId] && ahora - sakrosUltimo[senderId] < 3000) continue;
+    sakrosUltimo[senderId] = ahora;
+    // Respuesta a una historia: se usa la historia vigente de Sakros (historias.json, cuenta "sakros").
+    let ctx = null;
+    const h = historiaPorPalabra("sakros", text) || (event.message?.reply_to?.story ? historiaVigente("sakros") : null);
+    if (h) {
+      const fija = respuestaHistoria(h, text);
+      if (fija) {
+        console.log(`📖 Sakros: respuesta a historia de ${senderId}`);
+        sakrosConversations[senderId] = [...(sakrosConversations[senderId] || []), { role: "user", content: text }, { role: "assistant", content: fija }].slice(-20);
+        await sakrosEnviarDM(senderId, fija);
+        continue;
+      }
+      ctx = resumenHistoria(h);
+    }
+    console.log(`🦶 Sakros: mensaje de ${senderId}: "${text}"`);
+    await responderSakrosConClaude(senderId, text, ctx);
+  }
+}
+
 // ── Recibe mensajes de Instagram ──────────────────────────────
 app.post("/webhook", async (req, res) => {
   const body = req.body;
@@ -1313,6 +1484,12 @@ app.post("/webhook", async (req, res) => {
   res.sendStatus(200);
 
   for (const entry of body.entry || []) {
+    // @sakros_salud tiene su propio bloque; sin token, sus eventos se ignoran.
+    if (esSakros(entry.id)) {
+      if (sakrosActivo()) handleSakrosEntry(entry).catch(err => console.error("❌ Sakros:", err.message));
+      else console.log(`📥 Evento de @sakros_salud ignorado (falta SAKROS_ACCESS_TOKEN)`);
+      continue;
+    }
     if (restActivo() && !principalIds.has(String(entry.id))) {
       console.log(`📥 Evento de la cuenta ${entry.id}${esRest(entry.id) ? " (REST)" : " (no principal → REST)"}`);
     }
@@ -1838,5 +2015,10 @@ app.listen(PORT, () => {
     cargarIdsRest();
     setInterval(renovarTokenRest, UN_DIA_MS);
     console.log("🌙 @metodor.e.s.t conectado: comentario o DM con REGALO → link de Hotmart");
+  }
+  if (sakrosActivo()) {
+    cargarIdsSakros();
+    setInterval(renovarTokenSakros, UN_DIA_MS);
+    console.log("🦶 @sakros_salud conectado: DM y respuestas a historias");
   }
 });
