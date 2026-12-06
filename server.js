@@ -1011,7 +1011,7 @@ function fuenteHistoria(h) {
 }
 
 function resumenHistoria(h) {
-  if (h.tipo !== "ref") return h.p;
+  if (h.tipo !== "ref") return h.si ? `${h.p} Si la persona dice que sí, esta es la respuesta aprobada: ${h.si}` : h.p;
   return `${h.p} Opciones: ${h.opts.map((o, i) => "ABC"[i] + ") " + o).join(", ")}. Respuesta: ${h.r_titulo} ${h.r} ${h.ojo} Fuente: ${h.ref}. ${h.ref_j}.`;
 }
 
