@@ -1475,6 +1475,17 @@ async function handleSakrosEntry(entry) {
   }
 }
 
+// Ids de mensajes y comentarios ya recibidos (30 min), para no responder dos veces.
+const recibidos = new Map();
+function yaRecibido(id) {
+  if (!id) return false;
+  const ahora = Date.now();
+  if (recibidos.has(id)) return true;
+  recibidos.set(id, ahora);
+  if (recibidos.size > 2000) for (const [k, t] of recibidos) if (ahora - t > 30 * 60 * 1000) recibidos.delete(k);
+  return false;
+}
+
 // ── Recibe mensajes de Instagram ──────────────────────────────
 app.post("/webhook", async (req, res) => {
   const body = req.body;
@@ -1484,6 +1495,9 @@ app.post("/webhook", async (req, res) => {
   res.sendStatus(200);
 
   for (const entry of body.entry || []) {
+    // Si dos apps de Meta (Tommy y OsteoJuaco) mandan el mismo evento, se procesa una sola vez.
+    entry.messaging = (entry.messaging || []).filter((ev) => !yaRecibido(ev.message?.mid || ev.postback?.mid));
+    entry.changes = (entry.changes || []).filter((ch) => !(ch.field === "comments" && yaRecibido(ch.value?.id)));
     // @sakros_salud tiene su propio bloque; sin token, sus eventos se ignoran.
     if (esSakros(entry.id)) {
       if (sakrosActivo()) handleSakrosEntry(entry).catch(err => console.error("❌ Sakros:", err.message));
