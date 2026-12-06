@@ -468,5 +468,25 @@
   "no": "¡Muy bien! Despertar con energía es la mejor señal de que tu sueño funciona.",
   "cuenta": "rest",
   "desde": "2026-12-22T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-07",
+  "tipo": "simple",
+  "tema": "COMUNIDAD SAKROS",
+  "p": "¿Quieres el detalle de la Comunidad Sakros por mensaje?",
+  "si": "¡Genial! 🙌 La Comunidad Sakros cuesta $14.990 al mes, sin permanencia, e incluye:\n\n• Método R.E.S.T. para dormir mejor\n• Sakros Go a $12.500 al mes (normal $25.000)\n• Precio de miembro en el centro: kinesiología $20.000, osteopatía $35.000, posturología $25.000 y estudio biomecánico $35.000\n• Un video nuevo al mes, de al menos 30 minutos\n• 3 consultas al mes por WhatsApp\n\nTe unes aquí: sakros.cl/comunidad",
+  "no": "¡Sin problema! Si más adelante te interesa, está todo en sakros.cl/comunidad. Y si tienes alguna duda, escríbenos por aquí.",
+  "cuenta": "sakros",
+  "desde": "2026-12-07T22:05:00Z"
+ },
+ {
+  "fecha": "2026-12-07",
+  "tipo": "simple",
+  "tema": "COMUNIDAD SAKROS",
+  "p": "¿Te mando el detalle de la Comunidad Sakros por mensaje?",
+  "si": "¡Genial! 🙌 Te cuento: la Comunidad Sakros cuesta $14.990 al mes, sin permanencia, e incluye:\n\n• Método R.E.S.T. para dormir mejor\n• Sakros Go a $12.500 al mes (normal $25.000)\n• Precio de miembro en el centro: kinesiología $20.000, osteopatía $35.000, posturología $25.000 y estudio biomecánico $35.000\n• Un video nuevo al mes, de al menos 30 minutos\n• 3 consultas al mes por WhatsApp\n\nTe unes aquí: sakros.cl/comunidad",
+  "no": "¡Sin problema! Si más adelante te interesa, está todo en sakros.cl/comunidad. Cualquier duda, escríbeme.",
+  "cuenta": "juaco",
+  "desde": "2026-12-07T22:05:00Z"
  }
 ]
