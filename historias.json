@@ -489,5 +489,15 @@
   "no": "¡Sin problema! Si más adelante te interesa, está todo en sakros.cl/comunidad. Cualquier duda, escríbeme.",
   "cuenta": "juaco",
   "desde": "2026-12-07T22:05:00Z"
+ },
+ {
+  "cuenta": "juaco",
+  "fecha": "2026-12-19",
+  "desde": "2026-12-19T22:00:00Z",
+  "tipo": "simple",
+  "tema": "HORAS DE LA PRÓXIMA SEMANA",
+  "p": "Historia de agenda: Joaquín publicó su horario de verano de osteopatía (lunes 13:00-17:00, martes 12:00-18:00, miércoles 15:00-20:00, jueves 12:00-15:00, viernes 13:00-15:00) y guardó 3 horas de osteopatía para quienes ven sus historias: martes 22 de diciembre a las 12:00, martes 22 a las 17:00 y miércoles 23 a las 17:00. Si la persona quiere una, consulta disponibilidad de osteopatía y ofrécele primero esas tres horas (solo las que sigan libres); si ya no quedan o ninguna le sirve, ofrécele las demás horas disponibles. Luego pide nombre y email para crear la reserva.",
+  "si": "¡Hola! 🙌 Estas son las 3 horas de osteopatía que guardé para la próxima semana:\n\n• Martes 22 de diciembre, 12:00\n• Martes 22, 17:00\n• Miércoles 23, 17:00\n\n¿Cuál te sirve? Te la agendo aquí mismo; solo necesito tu nombre y tu email.",
+  "no": "¡Sin problema! Si más adelante necesitas hora, escríbeme por aquí y te muestro lo que tengo disponible 🙂"
  }
 ]
