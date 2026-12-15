@@ -124,6 +124,7 @@ async function introPersonalizada(caption, keyword) {
 function contextoParaClaude(userId) {
   const c = postContext[userId];
   if (!c || Date.now() - c.at > CONTEXTO_POST_MS) return "";
+  if (c.agenda) return `\n\n## CONTEXTO DE ESTA PERSONA\nRespondió HORA a una historia de Joaquín que dice cuántas horas de osteopatía le quedan esta semana. Quiere agendar. Usa consultar_disponibilidad para ver las horas libres de esta semana y ofrécele las más próximas (si ya no quedan, las primeras de la próxima semana). Cuando elija una, pídele nombre y email y agenda con crear_reserva. Sesiones de 60 minutos en Clínica Sakros, Viña del Mar.`;
   if (c.historia) return `\n\n## CONTEXTO DE ESTA PERSONA\nRespondió una historia de Joaquín. Esto decía la historia:\n«${c.caption}»\nResponde en coherencia con la historia, sin agregar datos que no estén ahí. Si pregunta algo de salud personal, invítala a evaluarse.`;
   return `\n\n## CONTEXTO DE ESTA PERSONA\nLlegó comentando «${c.keyword.toUpperCase()}» en esta publicación de Joaquín:\n«${c.caption}»\nSi pregunta por el tema de la publicación, responde en coherencia con lo que dice ahí, sin agregar datos que no estén.`;
 }
@@ -1036,6 +1037,11 @@ function respuestaHistoria(h, texto) {
 }
 
 // Palabra del estudio (GLUTEO, CUELLO…): vale por DM en cualquier momento
+// "HORA" (o "una hora", "hora por favor", "quiero hora") en respuesta a la lámina de agenda
+function pideHoraHistoria(texto) {
+  return /^(quiero |una |me das una |me das |)hora( porfa| por favor| please)?$/.test(normH(texto));
+}
+
 function historiaPorPalabra(cuenta, texto) {
   const t = normH(texto);
   return HISTORIAS.find((h) => h.cuenta === cuenta && h.palabra && normH(h.palabra) === t) || null;
@@ -1585,6 +1591,11 @@ app.post("/webhook", async (req, res) => {
 
       console.log(`📩 Mensaje de ${senderId}: ${text}`);
 
+      // HORA: respuesta a la lámina de horas de la semana → el asistente agenda
+      if (pideHoraHistoria(text)) {
+        postContext[senderId] = { agenda: true, keyword: "hora", at: Date.now() };
+        console.log(`🗓️ HORA de ${senderId}: pasa al asistente para agendar`);
+      } else
       // Respuestas a historias y palabra del estudio
       {
         const porPalabra = historiaPorPalabra("juaco", text);
