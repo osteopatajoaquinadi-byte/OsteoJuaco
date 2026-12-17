@@ -1845,6 +1845,15 @@ const LEAD_MAGNETS = {
     dmText: "¡Hola! 💪 Aquí puedes agendar con el equipo de kinesiología de Clínica Sakros (Viña del Mar) 👉 https://www.sakros.cl/reserva",
     dmFollowUp: "Si no sabes si te conviene kinesiología u osteopatía, respóndeme por aquí y lo vemos. También puedes escribirnos por WhatsApp al +56 9 4539 9692 📲",
   },
+  // COMUNIDAD: CTA del post de la Comunidad Sakros (datos de sakros.cl/comunidad).
+  comunidad: {
+    wholeWord: true,
+    images: [],
+    pdf: null,
+    commentReply: "¡Te lo envío al DM! 📩",
+    dmText: "¡Hola! 🙌 La Comunidad Sakros cuesta $14.990 al mes, sin permanencia, e incluye:\n\n• 3 consultas al mes por WhatsApp con el equipo\n• $5.000 menos en cada sesión en el centro (osteopatía $35.000, kinesiología $20.000, posturología $25.000, estudio biomecánico $35.000)\n• El Método R.E.S.T. para dormir mejor\n• Un video nuevo al mes, de al menos 30 minutos\n• Sakros Go: Prep incluido y Entrenamiento a $12.500 al mes (normal $25.000)\n\nTe unes aquí 👉 https://www.sakros.cl/comunidad",
+    dmFollowUp: "Si tienes dudas, respóndeme por aquí 💬",
+  },
   "curso grabado": {
     images: [],
     pdf: null,
