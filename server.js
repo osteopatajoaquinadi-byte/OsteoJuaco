@@ -29,6 +29,7 @@ const SERVICE_LABELS = {
   posturologia: "Posturología Clínica",
   motion:       "Estudio biomecánico del pie",
   rest:         "Método R.E.S.T. acompañado (sesión online)",
+  traumatologia: "Traumatología",
 };
 
 // Servicio de sakros.cl cuyos horarios se consultan. El Método R.E.S.T.
@@ -39,7 +40,12 @@ const SAKROS_AVAILABILITY = {
   posturologia: "posturologia",
   motion:       "estudio-biomecanico",
   rest:         "osteopatia",
+  traumatologia: "traumatologia",
 };
+
+// Servicios que sakros.cl cobra solo por transferencia antes de la consulta
+// (los datos para transferir llegan en el correo de la reserva).
+const SOLO_TRANSFERENCIA = new Set(["traumatologia"]);
 
 // ── Método R.E.S.T. acompañado (palabra clave "sueño") ───────
 const REST_ACOMPANADO_PRECIO = "$97.000";
@@ -262,6 +268,13 @@ async function createBooking(slotId, name, email, phone) {
 
   const { serviceKey, professionalId, professionalName, date, time } = entry;
   const esRest = serviceKey === "rest";
+  const soloTransferencia = SOLO_TRANSFERENCIA.has(serviceKey);
+  if (soloTransferencia && !email) {
+    return {
+      success: false,
+      error: "Para Traumatología necesito su email: ahí le llegan la confirmación y los datos para transferir. Pídeselo amablemente y vuelve a intentar con el mismo slot_id.",
+    };
+  }
   let serviceId = entry.serviceId;
   if (esRest) {
     const restId = await getSakrosServiceId("metodo-rest");
@@ -285,7 +298,7 @@ async function createBooking(slotId, name, email, phone) {
           client_email: email,
           client_phone: phone || null,
           // El R.E.S.T. se paga antes (link del programa); el resto en la clínica.
-          payment_method: esRest ? "online_webpay" : "in_clinic",
+          payment_method: esRest ? "online_webpay" : soloTransferencia ? "online_transfer" : "in_clinic",
           notes,
         },
         { timeout: 20000 }
@@ -508,8 +521,8 @@ const CLAUDE_TOOLS = [
       properties: {
         servicio: {
           type: "string",
-          enum: ["kinesiologia", "osteopatia", "posturologia", "motion", "rest"],
-          description: "El servicio a consultar: rest (sesión online del Método R.E.S.T. acompañado — SOLO cuando la persona ya aceptó entrar al programa acompañado de $97.000), kinesiologia (lesiones musculoesqueléticas, esguinces, tendinopatías), osteopatia (dolor crónico, fibromialgia, columna, bruxismo, problemas digestivos), posturologia (postura, déficit atencional, TEA, problemas visuales funcionales, niños), motion (alteraciones de marcha, dolor de pie, plantillas)",
+          enum: ["kinesiologia", "osteopatia", "posturologia", "motion", "rest", "traumatologia"],
+          description: "El servicio a consultar: rest (sesión online del Método R.E.S.T. acompañado — SOLO cuando la persona ya aceptó entrar al programa acompañado de $97.000), kinesiologia (lesiones musculoesqueléticas, esguinces, tendinopatías), osteopatia (dolor crónico, fibromialgia, columna, bruxismo, problemas digestivos), posturologia (postura, déficit atencional, TEA, problemas visuales funcionales, niños), motion (alteraciones de marcha, dolor de pie, plantillas), traumatologia (consulta con el traumatólogo Dr. Christian González Jofre: cuando pide un traumatólogo o médico, necesita cirugía, tiene un traumatismo agudo o necesita un diagnóstico médico; atiende los lunes en la tarde)",
         },
       },
       required: ["servicio"],
@@ -605,6 +618,9 @@ async function executeTool(toolName, toolInput, senderId) {
         `👤 *A nombre de:* ${d.paciente}`,
         ...(d.serviceKey === "rest" && REST_PAYMENT_URL
           ? ["", `💳 *Pago del programa (${REST_ACOMPANADO_PRECIO}):* ${REST_PAYMENT_URL}`]
+          : []),
+        ...(SOLO_TRANSFERENCIA.has(d.serviceKey)
+          ? ["", "💳 *Pago:* por transferencia antes de la consulta. Los datos para transferir te llegaron al correo; envía el comprobante a la secretaria por WhatsApp al *+56945399692*."]
           : []),
         ...(d.serviceKey !== "rest" && PAYMENT_LINKS[d.serviceKey]
           ? ["", `💳 *Paga online aquí:* ${PAYMENT_LINKS[d.serviceKey]} (o en la clínica)`]
@@ -851,6 +867,11 @@ Derivar cuando mencione: dolor de columna, dolor persistente (+3 meses), fibromi
 
 ### MOTION AND BALANCE
 Derivar cuando mencione: alteraciones de la marcha, dolor de pie, plantillas ortopédicas, evaluación del pie
+
+### TRAUMATOLOGÍA (Dr. Christian González Jofre, traumatólogo)
+Atiende en Sakros desde el lunes 21 de diciembre, los lunes de 17:30 a 20:00. Para agendar usa consultar_disponibilidad con servicio "traumatologia".
+Derivar cuando: pida un traumatólogo o un médico; necesite o pregunte por una cirugía; tenga un traumatismo agudo (golpe, caída, torcedura, lesión reciente); o necesite un diagnóstico médico (incluye revisar exámenes u órdenes médicas). En esos casos ofrece Traumatología antes que kinesiología u osteopatía. Si después necesita rehabilitación, se coordina con kinesiología y osteopatía en el mismo centro.
+Pago: SOLO por transferencia antes de la consulta (los datos llegan al correo de la reserva). El email es obligatorio para reservar. No informes el valor ni la duración de la consulta; si la persona insiste en el valor, derívala a la secretaria al +56945399692.
 
 ### POSTUROLOGÍA CLÍNICA
 Derivar cuando mencione: mala postura, problemas de sensorialidad, déficit atencional, TEA, dificultades de aprendizaje, problemas visuales funcionales, niños con problemas de desarrollo
@@ -1844,6 +1865,15 @@ const LEAD_MAGNETS = {
     dmLink: "Puedes agendar con el equipo de kinesiología de Clínica Sakros (Viña del Mar) aquí 👉 https://www.sakros.cl/reserva",
     dmText: "¡Hola! 💪 Aquí puedes agendar con el equipo de kinesiología de Clínica Sakros (Viña del Mar) 👉 https://www.sakros.cl/reserva",
     dmFollowUp: "Si no sabes si te conviene kinesiología u osteopatía, respóndeme por aquí y lo vemos. También puedes escribirnos por WhatsApp al +56 9 4539 9692 📲",
+  },
+  // COMUNIDAD: CTA del post de la Comunidad Sakros (datos de sakros.cl/comunidad).
+  comunidad: {
+    wholeWord: true,
+    images: [],
+    pdf: null,
+    commentReply: "¡Te lo envío al DM! 📩",
+    dmText: "¡Hola! 🙌 La Comunidad Sakros cuesta $14.990 al mes, sin permanencia, e incluye:\n\n• 3 consultas al mes por WhatsApp con el equipo\n• $5.000 menos en cada sesión en el centro (osteopatía $35.000, kinesiología $20.000, posturología $25.000, estudio biomecánico $35.000)\n• El Método R.E.S.T. para dormir mejor\n• Un video nuevo al mes, de al menos 30 minutos\n• Sakros Go: Prep incluido y Entrenamiento a $12.500 al mes (normal $25.000)\n\nTe unes aquí 👉 https://www.sakros.cl/comunidad",
+    dmFollowUp: "Si tienes dudas, respóndeme por aquí 💬",
   },
   "curso grabado": {
     images: [],
