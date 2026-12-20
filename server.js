@@ -522,7 +522,7 @@ const CLAUDE_TOOLS = [
         servicio: {
           type: "string",
           enum: ["kinesiologia", "osteopatia", "posturologia", "motion", "rest", "traumatologia"],
-          description: "El servicio a consultar: rest (sesión online del Método R.E.S.T. acompañado — SOLO cuando la persona ya aceptó entrar al programa acompañado de $97.000), kinesiologia (lesiones musculoesqueléticas, esguinces, tendinopatías), osteopatia (dolor crónico, fibromialgia, columna, bruxismo, problemas digestivos), posturologia (postura, déficit atencional, TEA, problemas visuales funcionales, niños), motion (alteraciones de marcha, dolor de pie, plantillas), traumatologia (consulta con el traumatólogo Dr. Christian González Jofre: lesiones o golpes que necesitan diagnóstico médico, dolor que no mejora, revisar exámenes u órdenes; atiende los lunes en la tarde)",
+          description: "El servicio a consultar: rest (sesión online del Método R.E.S.T. acompañado — SOLO cuando la persona ya aceptó entrar al programa acompañado de $97.000), kinesiologia (lesiones musculoesqueléticas, esguinces, tendinopatías), osteopatia (dolor crónico, fibromialgia, columna, bruxismo, problemas digestivos), posturologia (postura, déficit atencional, TEA, problemas visuales funcionales, niños), motion (alteraciones de marcha, dolor de pie, plantillas), traumatologia (consulta con el traumatólogo Dr. Christian González Jofre: cuando pide un traumatólogo o médico, necesita cirugía, tiene un traumatismo agudo o necesita un diagnóstico médico; atiende los lunes en la tarde)",
         },
       },
       required: ["servicio"],
@@ -870,7 +870,7 @@ Derivar cuando mencione: alteraciones de la marcha, dolor de pie, plantillas ort
 
 ### TRAUMATOLOGÍA (Dr. Christian González Jofre, traumatólogo)
 Atiende en Sakros desde el lunes 21 de diciembre, los lunes de 17:30 a 20:00. Para agendar usa consultar_disponibilidad con servicio "traumatologia".
-Derivar cuando mencione: un golpe, caída o torcedura que necesita diagnóstico médico, dolor que no mejora con el tiempo, exámenes (radiografía, resonancia) u órdenes médicas que quiere revisar, un traumatismo en que hay que evaluar si la lesión necesita cirugía, o un deportista que necesita evaluación médica de una lesión. Si después necesita rehabilitación, se coordina con kinesiología y osteopatía en el mismo centro.
+Derivar cuando: pida un traumatólogo o un médico; necesite o pregunte por una cirugía; tenga un traumatismo agudo (golpe, caída, torcedura, lesión reciente); o necesite un diagnóstico médico (incluye revisar exámenes u órdenes médicas). En esos casos ofrece Traumatología antes que kinesiología u osteopatía. Si después necesita rehabilitación, se coordina con kinesiología y osteopatía en el mismo centro.
 Pago: SOLO por transferencia antes de la consulta (los datos llegan al correo de la reserva). El email es obligatorio para reservar. No informes el valor ni la duración de la consulta; si la persona insiste en el valor, derívala a la secretaria al +56945399692.
 
 ### POSTUROLOGÍA CLÍNICA
