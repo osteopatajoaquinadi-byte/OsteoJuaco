@@ -1143,6 +1143,23 @@ REST_OFERTA.dm =
 const ofertaRestActiva = () => REST_OFERTA.activa !== false && Date.now() < REST_OFERTA.hasta.getTime();
 const restEnviados = {}; // commenterId → timestamp (1 envío cada 24 h)
 
+// ── Gift cards de Navidad (GIFT) ──────────────────────────────
+// Las historias y carruseles de gift cards de las 3 cuentas dicen "escribe GIFT
+// por mensaje a @osteopatajoaquinadi". REGALO ya es la oferta de R.E.S.T.
+const GIFT_HASTA = new Date("2027-01-01T03:00:00Z"); // fin del 31 de diciembre, hora de Chile
+function giftMsg() {
+  const rest = ofertaRestActiva()
+    ? `hoy a ${REST_OFERTA.precio} (normal ${REST_OFERTA.precioNormal}) 👉 ${REST_OFERTA.link}`
+    : "👉 https://www.metodorest.cl";
+  return "¡Hola! 🎁 Estas son las gift cards de Navidad:\n\n" +
+    "• Sakros Go: para entrenar sin molestias, con evaluación de movimiento y programa de 8 semanas 👉 https://www.sakros.cl/sakros-go\n" +
+    `• Método R.E.S.T.: 21 días para dormir mejor, ${rest}\n` +
+    "• Comunidad Sakros: $14.990 al mes, para seguir acompañado después del alta 👉 https://www.sakros.cl/comunidad\n\n" +
+    "Cómprala en el link y respóndeme aquí con el nombre de quien la recibe: te enviamos su gift card lista para regalar.";
+}
+const pideGift = (t) => /(^| )gift( ?cards?)?( |$)/.test(normH(t));
+
+
 // ── @metodor.e.s.t: respuestas conversacionales (Claude) ─────
 // Además de la oferta por REGALO, el bot responde preguntas en los DM de esta
 // cuenta con un prompt propio del Método R.E.S.T. que incluye la oferta de Black
@@ -1612,6 +1629,18 @@ app.post("/webhook", async (req, res) => {
 
       console.log(`📩 Mensaje de ${senderId}: ${text}`);
 
+      // GIFT: gift cards de Navidad (historias y posts de las 3 cuentas)
+      if (pideGift(text)) {
+        postContext[senderId] = { historia: true, keyword: "gift", caption: "La persona pidió las gift cards de Navidad. Ya le enviaste este mensaje: " + giftMsg() + " Si responde con el nombre de quien la recibe, agradécele y dile que el equipo le enviará la gift card con ese nombre por este chat.", at: Date.now() };
+        try {
+          await sendInstagramMessage(senderId, giftMsg());
+          console.log(`🎁 GIFT por DM: gift cards enviadas a ${senderId}`);
+        } catch (e) {
+          console.error("❌ GIFT por DM:", e.response?.status, e.response?.data?.error?.message || e.message);
+        }
+        continue;
+      }
+
       // HORA: respuesta a la lámina de horas de la semana → el asistente agenda
       if (pideHoraHistoria(text)) {
         postContext[senderId] = { agenda: true, keyword: "hora", at: Date.now() };
@@ -1854,6 +1883,15 @@ const LEAD_MAGNETS = {
     pdf: null,
     commentReply: "¡Te lo envío al DM! 🎁",
     get dmText() { return Date.now() < REST_OFERTA.hasta ? REST_OFERTA.dm : REST_OFERTA.dmVencida; },
+    dmFollowUp: null,
+  },
+  // GIFT: gift cards de Navidad (Sakros Go, Método R.E.S.T. y Comunidad Sakros)
+  gift: {
+    wholeWord: true,
+    images: [],
+    pdf: null,
+    commentReply: "¡Te las envío al DM! 🎁",
+    get dmText() { return giftMsg(); },
     dmFollowUp: null,
   },
   kine: {

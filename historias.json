@@ -509,5 +509,35 @@
   "p": "Historia de agenda: Joaquín publicó su horario de verano de osteopatía (lunes 13:00-17:00, martes 12:00-18:00, miércoles 15:00-20:00, jueves 12:00-15:00, viernes 13:00-15:00) y guardó 4 horas de osteopatía para quienes ven sus historias: lunes 28 de diciembre a las 16:00, martes 29 a las 12:00, martes 29 a las 17:00 y miércoles 30 a las 18:00. El jueves 31 de diciembre y el viernes 1 de enero no hay atención. Si la persona quiere una, consulta disponibilidad de osteopatía y ofrécele primero esas cuatro horas (solo las que sigan libres); si ya no quedan o ninguna le sirve, ofrécele las demás horas disponibles. Luego pide nombre y email para crear la reserva.",
   "si": "¡Hola! 🙌 Estas son las 4 horas de osteopatía que guardé para la próxima semana:\n\n• Lunes 28 de diciembre, 16:00\n• Martes 29, 12:00\n• Martes 29, 17:00\n• Miércoles 30, 18:00\n\n¿Cuál te sirve? Te la agendo aquí mismo; solo necesito tu nombre y tu email.",
   "no": "¡Sin problema! Si más adelante necesitas hora, escríbeme por aquí y te muestro lo que tengo disponible 🙂"
+ },
+ {
+  "cuenta": "juaco",
+  "fecha": "2026-12-22",
+  "desde": "2026-12-22T21:30:00Z",
+  "tipo": "simple",
+  "tema": "GIFT CARDS DE NAVIDAD",
+  "p": "Historia de Navidad con las gift cards de Sakros Go (entrenar sin molestias, evaluación de movimiento y programa de 8 semanas, sakros.cl/sakros-go), Método R.E.S.T. (21 días para dormir mejor, metodorest.cl) y Comunidad Sakros (membresía para seguir acompañado después del alta, sakros.cl/comunidad). La historia dice que se compran en la página de cada una o escribiendo GIFT por mensaje a @osteopatajoaquinadi. No se activan por WhatsApp. Si la persona quiere una, dale los links y pídele el nombre de quien la recibe; el equipo le enviará la gift card por este chat.",
+  "si": "¡Hola! 🎁 Estas son las gift cards de Navidad:\n\n• Sakros Go 👉 https://www.sakros.cl/sakros-go\n• Método R.E.S.T. 👉 https://www.metodorest.cl\n• Comunidad Sakros 👉 https://www.sakros.cl/comunidad\n\nCómprala en el link y respóndeme aquí con el nombre de quien la recibe: te enviamos su gift card lista para regalar.",
+  "no": "¡Sin problema! Si más adelante buscas un regalo, escríbeme GIFT por aquí 🙂"
+ },
+ {
+  "cuenta": "sakros",
+  "fecha": "2026-12-22",
+  "desde": "2026-12-22T21:30:00Z",
+  "tipo": "simple",
+  "tema": "GIFT CARDS DE NAVIDAD",
+  "p": "Historia de Navidad con las gift cards de Sakros Go (entrenar sin molestias, evaluación de movimiento y programa de 8 semanas, sakros.cl/sakros-go), Método R.E.S.T. (21 días para dormir mejor, metodorest.cl) y Comunidad Sakros (membresía para seguir acompañado después del alta, sakros.cl/comunidad). La historia dice que se compran en la página de cada una o escribiendo GIFT por mensaje a @osteopatajoaquinadi. No se activan por WhatsApp. Si la persona quiere una, dale los links y pídele el nombre de quien la recibe; el equipo le enviará la gift card por este chat.",
+  "si": "¡Hola! 🎁 Estas son las gift cards de Navidad:\n\n• Sakros Go 👉 https://www.sakros.cl/sakros-go\n• Método R.E.S.T. 👉 https://www.metodorest.cl\n• Comunidad Sakros 👉 https://www.sakros.cl/comunidad\n\nCómprala en el link y escribe GIFT por mensaje a @osteopatajoaquinadi con el nombre de quien la recibe: te enviamos su gift card lista para regalar.",
+  "no": "¡Sin problema! Si más adelante buscas un regalo, escribe GIFT por mensaje a @osteopatajoaquinadi 🙂"
+ },
+ {
+  "cuenta": "rest",
+  "fecha": "2026-12-22",
+  "desde": "2026-12-22T21:30:00Z",
+  "tipo": "simple",
+  "tema": "GIFT CARDS DE NAVIDAD",
+  "p": "Historia de Navidad con las gift cards de Sakros Go (entrenar sin molestias, evaluación de movimiento y programa de 8 semanas, sakros.cl/sakros-go), Método R.E.S.T. (21 días para dormir mejor, metodorest.cl) y Comunidad Sakros (membresía para seguir acompañado después del alta, sakros.cl/comunidad). La historia dice que se compran en la página de cada una o escribiendo GIFT por mensaje a @osteopatajoaquinadi. No se activan por WhatsApp. Si la persona quiere una, dale los links y pídele el nombre de quien la recibe; el equipo le enviará la gift card por este chat.",
+  "si": "¡Hola! 🎁 Estas son las gift cards de Navidad:\n\n• Sakros Go 👉 https://www.sakros.cl/sakros-go\n• Método R.E.S.T. 👉 https://www.metodorest.cl\n• Comunidad Sakros 👉 https://www.sakros.cl/comunidad\n\nCómprala en el link y escribe GIFT por mensaje a @osteopatajoaquinadi con el nombre de quien la recibe: te enviamos su gift card lista para regalar.",
+  "no": "¡Sin problema! Si más adelante buscas un regalo, escribe GIFT por mensaje a @osteopatajoaquinadi 🙂"
  }
 ]
