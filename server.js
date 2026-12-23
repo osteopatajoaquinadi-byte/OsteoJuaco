@@ -571,7 +571,7 @@ const CLAUDE_TOOLS = [
 ];
 
 // ── Ejecutar tool calls ───────────────────────────────────────
-async function executeTool(toolName, toolInput, senderId) {
+async function executeTool(toolName, toolInput, senderId, opts = {}) {
   console.log(`🔧 Tool call: ${toolName}(${JSON.stringify(toolInput)})`);
 
   if (toolName === "consultar_disponibilidad") {
@@ -630,7 +630,7 @@ async function executeTool(toolName, toolInput, senderId) {
       ].join("\n");
 
       try {
-        await sendInstagramMessage(senderId, comprobante);
+        await (opts.enviar || sendInstagramMessage)(senderId, comprobante);
         result.comprobante_enviado = true;
         result.nota_bot = "Ya se le envió al paciente un comprobante con todos los datos. Tu respuesta debe ser breve y cálida, SIN repetir los datos de la reserva.";
       } catch (err) {
@@ -645,7 +645,7 @@ async function executeTool(toolName, toolInput, senderId) {
     try {
       await sendInstagramMessage(
         OWNER_IG_ID,
-        `🔔 *Un paciente quiere hablar contigo*\n\n📝 Motivo: ${toolInput.motivo}\n\n(Instagram ID: ${senderId})\n\nEntra a los DMs para responderle.`
+        `🔔 *Un paciente quiere hablar contigo*${opts.cuenta ? ` (escribió a ${opts.cuenta})` : ""}\n\n📝 Motivo: ${toolInput.motivo}\n\n(Instagram ID: ${senderId})\n\nEntra a los DMs para responderle.`
       );
       console.log(`🔔 Derivación a Joaquín: ${toolInput.motivo} (de ${senderId})`);
       return JSON.stringify({
@@ -665,8 +665,9 @@ async function executeTool(toolName, toolInput, senderId) {
 }
 
 // ── Llamar a Claude con soporte de tools (loop hasta texto) ──
-async function callClaude(senderId) {
-  const messages = conversations[senderId];
+// opts (otras cuentas): messages, system y enviar propios; sin opts es @osteopatajoaquinadi.
+async function callClaude(senderId, opts = {}) {
+  const messages = opts.messages || conversations[senderId];
   let maxToolRounds = 3; // evitar loops infinitos
 
   while (maxToolRounds > 0) {
@@ -675,7 +676,7 @@ async function callClaude(senderId) {
       {
         model:      "claude-sonnet-4-6",
         max_tokens: 500,
-        system:     SYSTEM_PROMPT + contextoParaClaude(senderId),
+        system:     opts.system || (SYSTEM_PROMPT + contextoParaClaude(senderId)),
         tools:      CLAUDE_TOOLS,
         messages:   messages,
       },
@@ -700,7 +701,7 @@ async function callClaude(senderId) {
       const toolResults = [];
       for (const block of content) {
         if (block.type === "tool_use") {
-          const result = await executeTool(block.name, block.input, senderId);
+          const result = await executeTool(block.name, block.input, senderId, opts);
           toolResults.push({
             type: "tool_result",
             tool_use_id: block.id,
@@ -1253,6 +1254,9 @@ No diagnostiques ni des indicaciones médicas. Ante síntomas serios o persisten
 
 ${bloqueOfertaRest()}
 
+## GIFT CARDS
+Si en el historial le enviaste las gift cards de Navidad y responde con un nombre, agradécele y dile que el equipo le enviará la gift card con ese nombre por este chat.
+
 ## SI NO SABES ALGO
 Deriva a metodorest@gmail.com o www.metodorest.cl. No inventes. Tras la compra, el acceso llega por correo desde la plataforma de pago; problemas de acceso → metodorest@gmail.com.
 ${ctxHistoria ? `\n## CONTEXTO: LA PERSONA RESPONDE A UNA HISTORIA DE @metodor.e.s.t\n${ctxHistoria}\nResponde coherente con esa historia. Si quiere saber qué afecta su sueño, invítala al test gratis: metodorest.cl/test-sueno\n` : ""}
@@ -1292,7 +1296,10 @@ async function handleRestEntry(entry) {
     const comment = change.value || {};
     const commenterId = comment.from?.id;
     if (!commenterId || restIds.has(String(commenterId))) continue;
-    if (!pideRegalo(comment.text)) continue;
+    if (!pideRegalo(comment.text)) {
+      await comentarioCuenta("rest", comment).catch((e) => console.error("❌ REST comentario:", e.message));
+      continue;
+    }
     const ahora = Date.now();
     if (restEnviados[commenterId] && ahora - restEnviados[commenterId] < UN_DIA_MS) continue;
     restEnviados[commenterId] = ahora;
@@ -1319,10 +1326,16 @@ async function handleRestEntry(entry) {
   }
   // DM directos a @metodor.e.s.t: REGALO → oferta; cualquier otra cosa → Claude.
   for (const event of entry.messaging || []) {
+    if (revisarEcoManual("rest", event)) continue;
     const senderId = event.sender?.id;
     const text = event.message?.text;
     if (!senderId || !text || restEsEco(event)) continue;
     const ahora = Date.now();
+    if (botPausado(`rest:${senderId}`)) {
+      console.log(`⏸️ REST: bot en pausa para ${senderId} (el equipo responde a mano): "${text}"`);
+      continue;
+    }
+    if (!pideRegalo(text) && await dmPalabraCuenta("rest", senderId, text)) continue;
     if (pideRegalo(text)) {
       if (restEnviados[senderId] && ahora - restEnviados[senderId] < 60 * 1000) continue;
       restEnviados[senderId] = ahora;
@@ -1363,9 +1376,9 @@ async function renovarTokenRest() {
 }
 
 // ── @sakros_salud: tercera cuenta ────────────────────────────
-// Responde los DM de @sakros_salud (incluidas las respuestas a historias) con un
-// prompt propio de Clínica Sakros: kinesiología, plantillas (Motion and Balance)
-// y Sakros Go. Los comentarios no se contestan. Se activa con SAKROS_ACCESS_TOKEN.
+// Misma lógica que @osteopatajoaquinadi: comentarios con palabra clave (respuesta
+// pública + DM privado), GIFT, historias y un asistente con prompt propio de Clínica
+// Sakros que consulta horas y reserva en sakros.cl. Se activa con SAKROS_ACCESS_TOKEN.
 // Si no hay token, los eventos de Sakros se ignoran (nunca pasan al bloque de REST).
 const SAKROS_ACCESS_TOKEN = process.env.SAKROS_ACCESS_TOKEN;
 let sakrosToken = SAKROS_ACCESS_TOKEN;
@@ -1476,45 +1489,180 @@ Si es de otra ciudad, recomienda un especialista en su zona (o Sakros Go si busc
 
 ${bloqueSakrosGo()}
 
+## AGENDAR (herramientas, igual que en @osteopatajoaquinadi)
+- consultar_disponibilidad: cuando la persona quiera agendar o pida horarios (no la uses solo para informar). Elige el servicio según lo que cuenta.
+- Muestra solo el texto "horario" de cada opción, nunca el slot_id.
+- crear_reserva: con el slot_id EXACTO que eligió, su nombre completo y su email (ahí llega la confirmación). Pide el teléfono si lo quiere dar.
+- NUNCA inventes un horario ni reserves uno que no salió en la consulta de esta conversación. Si pasó tiempo desde que mostraste los horarios, vuelve a consultar antes de reservar.
+- Si el resultado trae una "nota", síguela al pie de la letra. Si ya se envió el comprobante, confirma breve sin repetir los datos.
+- avisar_joaquin: si pide hablar con Joaquín o no sabes responder con seguridad.
+- Traumatología (Dr. Christian González Jofre, lunes en la tarde): cuando pide un traumatólogo o médico, tiene un traumatismo agudo, necesita cirugía o un diagnóstico médico. Pago solo por transferencia y el email es obligatorio. No informes el valor ni la duración de la consulta; si insiste, deriva a la secretaria al +56945399692.
+
+## GIFT CARDS
+Si en el historial le enviaste las gift cards de Navidad y responde con un nombre, agradécele y dile que el equipo le enviará la gift card con ese nombre por este chat.
+
 ## SI NO SABES ALGO
-Precios de la clínica, horarios, convenios u otra información administrativa: deriva a la secretaria al +56945399692 o a https://www.sakros.cl/reserva. NUNCA inventes datos, precios ni respuestas clínicas.
+Precios de la clínica, convenios u otra información administrativa: deriva a la secretaria al +56945399692 o a https://www.sakros.cl/reserva. NUNCA inventes datos, precios ni respuestas clínicas.
 ${ctxHistoria ? `\n## CONTEXTO: LA PERSONA RESPONDE A UNA HISTORIA DE @sakros_salud\n${ctxHistoria}\nResponde coherente con esa historia.\n` : ""}
 ## FORMATO
-Español latinoamericano neutro, con tuteo (nunca voseo). Cálido, cercano y BREVE (máximo 70 palabras). Una sola pregunta o invitación al final como máximo.`;
+En tu primer mensaje de la conversación preséntate en una línea como el asistente de Clínica Sakros.
+Español latinoamericano neutro, con tuteo (nunca voseo). Cálido, cercano y BREVE (máximo 70 palabras, salvo cuando muestres horarios). Una sola pregunta o invitación al final como máximo.`;
+}
+
+// Historial acotado que siempre parte en un mensaje de texto de la persona
+// (si el corte cae entre un tool_use y su tool_result, la API lo rechaza).
+function recortarHistorial(conv, max) {
+  let r = conv.slice(-max);
+  while (r.length && !(r[0].role === "user" && typeof r[0].content === "string")) r = r.slice(1);
+  return r;
 }
 
 async function responderSakrosConClaude(senderId, text, ctxHistoria) {
-  if (!sakrosConversations[senderId]) sakrosConversations[senderId] = [];
-  const conv = sakrosConversations[senderId];
-  conv.push({ role: "user", content: text });
-  if (conv.length > 20) sakrosConversations[senderId] = conv.slice(-20);
+  sakrosConversations[senderId] = recortarHistorial([...(sakrosConversations[senderId] || []), { role: "user", content: text }], 30);
   let reply = null;
   try {
-    const response = await axios.post("https://api.anthropic.com/v1/messages", {
-      model: REST_MODEL,
-      max_tokens: 400,
-      system: construirSakrosSystemPrompt(ctxHistoria),
+    reply = await callClaude(senderId, {
       messages: sakrosConversations[senderId],
-    }, { headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" } });
-    reply = (response.data.content || []).find((b) => b.type === "text")?.text || null;
+      system: construirSakrosSystemPrompt(ctxHistoria),
+      cuenta: "@sakros_salud",
+      enviar: async (id, t) => { if (!(await sakrosEnviarDM(id, t))) throw new Error("DM de Sakros no enviado"); },
+    });
   } catch (e) {
     console.error("❌ Sakros Claude:", e.response?.status, e.response?.data?.error?.message || e.message);
     return;
   }
-  if (reply) {
-    sakrosConversations[senderId].push({ role: "assistant", content: reply });
-    await sakrosEnviarDM(senderId, reply);
+  if (reply) await sakrosEnviarDM(senderId, reply);
+}
+
+// ── Misma lógica en @sakros_salud y @metodor.e.s.t ───────────
+// Comentario con palabra clave → respuesta pública + DM privado (como en
+// @osteopatajoaquinadi). DM que es solo la palabra → el mismo mensaje.
+// Si alguien del equipo responde a mano, el bot se calla 12 h con esa persona.
+const PALABRAS_CUENTA = {
+  sakros: ["gift", "comunidad", "dolor", "kine"],
+  rest: ["gift", "dormir", "errores", "ejercicio", "me pasa"],
+};
+const CUENTAS = {
+  sakros: {
+    nombre: "@sakros_salud",
+    token: () => sakrosToken,
+    sent: sakrosSentTexts,
+    esPropia: (id) => sakrosIds.has(String(id)),
+    registrar: (t) => sakrosSentTexts.set(String(t).trim(), Date.now()),
+    enviar: (id, t) => sakrosEnviarDM(id, t),
+    historial: (id, u, a) => { sakrosConversations[id] = recortarHistorial([...(sakrosConversations[id] || []), { role: "user", content: u }, { role: "assistant", content: a }], 30); },
+  },
+  rest: {
+    nombre: "@metodor.e.s.t",
+    token: () => restToken,
+    sent: restSentTexts,
+    esPropia: (id) => restIds.has(String(id)),
+    registrar: (t) => registrarRestTexto(t),
+    enviar: (id, t) => restEnviarDM(id, t),
+    historial: (id, u, a) => pushRestHistorial(id, u, a),
+  },
+};
+
+// soloPalabra: para DM, el mensaje tiene que ser la palabra sola ("Comunidad", "DOLOR!").
+function palabraDeCuenta(cuenta, texto, soloPalabra) {
+  const t = sinTildes(String(texto || "").toLowerCase().trim());
+  for (const k of PALABRAS_CUENTA[cuenta] || []) {
+    const m = LEAD_MAGNETS[k];
+    if (!m || m.disabled || m.conversational) continue;
+    if (soloPalabra ? normH(t) === normH(k) : coincideKeyword(t, k, m)) return k;
+  }
+  return null;
+}
+
+function mensajeMagnet(k) {
+  const m = LEAD_MAGNETS[k];
+  return [m.dmText, m.pdf ? `\n📄 Descarga aquí: ${m.pdf}` : null, m.dmFollowUp ? `\n${m.dmFollowUp}` : null].filter(Boolean).join("\n");
+}
+
+async function comentarioCuenta(cuenta, comment) {
+  const c = CUENTAS[cuenta];
+  const commenterId = comment.from?.id;
+  if (!commenterId || !comment.id || c.esPropia(commenterId)) return;
+  const k = palabraDeCuenta(cuenta, comment.text, false);
+  if (!k) return;
+  const clave = `${cuenta}_${commenterId}_${k}`;
+  if (leadMagnetsSent[clave] && Date.now() - leadMagnetsSent[clave] < UN_DIA_MS) return;
+  leadMagnetsSent[clave] = Date.now();
+  console.log(`🎯 ${c.nombre}: @${comment.from?.username || "?"} comentó ${k.toUpperCase()}`);
+  const headers = { Authorization: `Bearer ${c.token()}` };
+  try {
+    await axios.post(`https://graph.instagram.com/v25.0/${comment.id}/replies`, { message: LEAD_MAGNETS[k].commentReply }, { headers });
+  } catch (e) {
+    console.error(`⚠️ ${c.nombre}: no se pudo responder el comentario:`, e.response?.status, e.response?.data?.error?.message || e.message);
+  }
+  const texto = mensajeMagnet(k);
+  try {
+    await axios.post("https://graph.instagram.com/v25.0/me/messages",
+      { recipient: { comment_id: comment.id }, message: { text: texto } }, { headers });
+    c.registrar(texto);
+    c.historial(commenterId, `(comentó ${k.toUpperCase()})`, texto);
+    console.log(`📨 ${c.nombre}: DM privado "${k}" enviado (comentario ${comment.id})`);
+  } catch (e) {
+    console.error(`❌ ${c.nombre}: no se pudo enviar el DM privado:`, e.response?.status, e.response?.data?.error?.message || e.message);
+    try {
+      await axios.post(`https://graph.instagram.com/v25.0/${comment.id}/replies`,
+        { message: "¡Hola! Te intenté escribir por privado 📩 Si no te llegó, mándanos un DM y te paso la info al toque 🙌" }, { headers });
+    } catch (_) { /* ya se registró el error */ }
   }
 }
 
+// Eco de un mensaje que salió de la cuenta. Si no lo mandó el bot, alguien
+// respondió a mano: el bot se pausa 12 h con esa persona (como en la cuenta principal).
+function revisarEcoManual(cuenta, event) {
+  const c = CUENTAS[cuenta];
+  const m = event.message;
+  if (!m || !(m.is_echo || c.esPropia(event.sender?.id))) return false;
+  const destinatario = event.recipient?.id;
+  if (destinatario && !c.esPropia(destinatario)) {
+    setTimeout(() => {
+      if (m.text && c.sent.has(m.text.trim())) return;
+      pausedUntil[`${cuenta}:${destinatario}`] = Date.now() + PAUSA_MANUAL_MS;
+      console.log(`✋ ${c.nombre}: respondieron a mano a ${destinatario}: bot en pausa 12 h para esta persona`);
+    }, ESPERA_ECO_MS);
+  }
+  return true;
+}
+
+// GIFT, palabra sola o REGALO por DM. Devuelve true si ya respondió.
+async function dmPalabraCuenta(cuenta, senderId, text) {
+  const c = CUENTAS[cuenta];
+  let resp = null;
+  if (pideGift(text)) resp = giftMsg();
+  else if (cuenta !== "rest" && pideRegalo(text)) resp = ofertaRestActiva() ? REST_OFERTA.dm : REST_OFERTA.dmVencida;
+  else {
+    const k = palabraDeCuenta(cuenta, text, true);
+    if (k) resp = mensajeMagnet(k);
+  }
+  if (!resp) return false;
+  console.log(`🎯 ${c.nombre}: palabra clave por DM de ${senderId}: "${text}"`);
+  c.historial(senderId, text, resp);
+  await c.enviar(senderId, resp);
+  return true;
+}
+
 async function handleSakrosEntry(entry) {
+  for (const change of entry.changes || []) {
+    if (change.field !== "comments") continue;
+    await comentarioCuenta("sakros", change.value || {}).catch((e) => console.error("❌ Sakros comentario:", e.message));
+  }
   for (const event of entry.messaging || []) {
+    if (revisarEcoManual("sakros", event)) continue;
     const senderId = event.sender?.id;
     const text = event.message?.text;
     if (!senderId || !text || sakrosEsEco(event)) continue;
     const ahora = Date.now();
     if (sakrosUltimo[senderId] && ahora - sakrosUltimo[senderId] < 3000) continue;
     sakrosUltimo[senderId] = ahora;
+    if (botPausado(`sakros:${senderId}`)) {
+      console.log(`⏸️ Sakros: bot en pausa para ${senderId} (el equipo responde a mano): "${text}"`);
+      continue;
+    }
+    if (await dmPalabraCuenta("sakros", senderId, text)) continue;
     // Respuesta a una historia: se usa la historia vigente de Sakros (historias.json, cuenta "sakros").
     let ctx = null;
     const h = historiaPorPalabra("sakros", text) || (event.message?.reply_to?.story ? historiaVigente("sakros") : null);
@@ -1522,7 +1670,7 @@ async function handleSakrosEntry(entry) {
       const fija = respuestaHistoria(h, text);
       if (fija) {
         console.log(`📖 Sakros: respuesta a historia de ${senderId}`);
-        sakrosConversations[senderId] = [...(sakrosConversations[senderId] || []), { role: "user", content: text }, { role: "assistant", content: fija }].slice(-20);
+        CUENTAS.sakros.historial(senderId, text, fija);
         await sakrosEnviarDM(senderId, fija);
         continue;
       }
@@ -1567,8 +1715,8 @@ app.post("/webhook", async (req, res) => {
     }
     // Claude (asistente principal) SOLO atiende la cuenta principal. La cuenta de
     // @metodor.e.s.t —o cualquier otra cuando REST está activo, aunque su id no
-    // haya quedado en restIds— la maneja handleRestEntry, que solo responde a
-    // REGALO. Así el bot NUNCA contesta en @metodor.e.s.t contradiciendo la oferta.
+    // haya quedado en restIds— la maneja handleRestEntry, con su propio prompt del
+    // Método R.E.S.T. Así el bot NUNCA contesta en @metodor.e.s.t contradiciendo la oferta.
     if (esRest(entry.id) || (restActivo() && !principalIds.has(String(entry.id)))) {
       if (restActivo()) handleRestEntry(entry).catch(err => console.error("❌ REST:", err.message));
       continue;
@@ -2121,11 +2269,11 @@ app.listen(PORT, () => {
   if (restActivo()) {
     cargarIdsRest();
     setInterval(renovarTokenRest, UN_DIA_MS);
-    console.log("🌙 @metodor.e.s.t conectado: comentario o DM con REGALO → link de Hotmart");
+    console.log("🌙 @metodor.e.s.t conectado: comentarios con palabra clave, GIFT, REGALO, historias y DM");
   }
   if (sakrosActivo()) {
     cargarIdsSakros();
     setInterval(renovarTokenSakros, UN_DIA_MS);
-    console.log("🦶 @sakros_salud conectado: DM y respuestas a historias");
+    console.log("🦶 @sakros_salud conectado: comentarios con palabra clave, GIFT, historias, DM y agenda");
   }
 });
