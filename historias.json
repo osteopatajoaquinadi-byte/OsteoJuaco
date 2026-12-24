@@ -549,5 +549,69 @@
   "p": "Historia de agradecimiento: la agenda de osteopatía de Joaquín de esta semana (21 al 26 de diciembre) ya no tiene horas. Invita a escribir por mensaje para ofrecer las primeras horas de la próxima semana. Si la persona quiere hora, usa consultar_disponibilidad con osteopatía y ofrécele las primeras disponibles de la próxima semana; si solo agradece o saluda, responde con calidez.",
   "si": "¡Gracias por escribir! 🙏 Te busco las primeras horas de osteopatía de la próxima semana. ¿Prefieres mañana o tarde?",
   "no": "¡Gracias a ti por la confianza! 🙏 Cuando necesites hora, escríbeme por aquí y te ofrezco las primeras disponibles."
+ },
+ {
+  "fecha": "2026-12-23",
+  "tipo": "ref",
+  "tema": "SUEÑO Y DOLOR",
+  "p": "Despertar muchas veces en la noche, ¿qué le hace a tu dolor?",
+  "opts": [
+   "Nada",
+   "Lo aumenta",
+   "Lo disminuye"
+  ],
+  "ok": 1,
+  "r_titulo": "Lo aumenta.",
+  "r": "En un experimento con 32 mujeres sanas, despertarlas una vez por hora durante 3 noches les quitó parte de la capacidad del cuerpo para frenar el dolor y aumentó el dolor espontáneo. Dormir menos horas, pero de corrido, no tuvo ese efecto.",
+  "ojo": "Fue un estudio pequeño, de laboratorio y solo con mujeres.",
+  "ref": "Smith MT, Edwards RR, McCann UD, Haythornthwaite JA (2007)",
+  "ref_t": "The effects of sleep deprivation on pain inhibition and spontaneous pain in women.",
+  "ref_j": "Sleep, 30(4), 494–505",
+  "doi": "10.1093/sleep/30.4.494",
+  "palabra": "DOLOR",
+  "cuenta": "rest",
+  "desde": "2026-12-24T12:30:00Z"
+ },
+ {
+  "fecha": "2026-12-24",
+  "tipo": "simple",
+  "p": "¿Despiertas con dolor o rigidez?",
+  "si": "Gracias por contarme. El sueño y el dolor se afectan entre sí. El test gratis te ayuda a ver cómo está tu sueño: metodorest.cl/test-sueno",
+  "no": "¡Qué bueno! Despertar sin dolor es una gran señal.",
+  "tema": "¿Despiertas con dolor o rigidez?",
+  "cuenta": "rest",
+  "desde": "2026-12-24T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-28",
+  "tipo": "simple",
+  "p": "¿Duermes menos de 7 horas casi todas las noches?",
+  "si": "Gracias por contarme. Dormir poco se acumula aunque no lo sientas. Haz el test gratis y mira cómo está tu sueño: metodorest.cl/test-sueno",
+  "no": "¡Muy bien! Mantener tus horas es de lo que más ayuda.",
+  "tema": "¿Duermes menos de 7 horas casi todas las noches?",
+  "cuenta": "rest",
+  "desde": "2026-12-28T23:00:00Z"
+ },
+ {
+  "fecha": "2026-12-29",
+  "tipo": "ref",
+  "tema": "6 HORAS NO ALCANZAN",
+  "p": "Dormir 6 horas por 2 semanas, ¿cómo deja tu concentración?",
+  "opts": [
+   "Igual, el cuerpo se acostumbra",
+   "Como 2 noches sin dormir",
+   "Mejor"
+  ],
+  "ok": 1,
+  "r_titulo": "Como hasta 2 noches sin dormir.",
+  "r": "En un experimento con 48 adultos sanos, quienes durmieron 6 horas o menos por noche durante 14 días tuvieron fallas de atención equivalentes a pasar hasta 2 noches completas sin dormir. Y casi no se daban cuenta: se sentían solo un poco más somnolientos.",
+  "ojo": "Fue en laboratorio y con adultos jóvenes, de 21 a 38 años.",
+  "ref": "Van Dongen HPA, Maislin G, Mullington JM, Dinges DF (2003)",
+  "ref_t": "The cumulative cost of additional wakefulness: dose-response effects on neurobehavioral functions and sleep physiology from chronic sleep restriction and total sleep deprivation.",
+  "ref_j": "Sleep, 26(2), 117–126",
+  "doi": "10.1093/sleep/26.2.117",
+  "palabra": "SEIS",
+  "cuenta": "rest",
+  "desde": "2026-12-29T23:00:00Z"
  }
 ]
