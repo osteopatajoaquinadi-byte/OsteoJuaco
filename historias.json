@@ -633,5 +633,35 @@
   "p": "Historia de agenda: Joaquín publicó su horario de verano de osteopatía (lunes 13:00-17:00, martes 12:00-18:00, miércoles 15:00-20:00, jueves 12:00-15:00, viernes 13:00-15:00) y guardó 1 hora de osteopatía para quienes ven sus historias: miércoles 6 de enero a las 18:00. Se asigna por orden de llegada. El jueves 7 de enero no hay atención. Si la persona quiere esa hora, consulta disponibilidad de osteopatía y ofrécela si sigue libre; si ya no está o no le sirve, ofrécele las demás horas disponibles. Luego pide nombre y email para crear la reserva.",
   "si": "¡Hola! 🙌 La hora de osteopatía que guardé para la próxima semana es el miércoles 6 de enero a las 18:00.\n\n¿Te sirve? Te la agendo aquí mismo; solo necesito tu nombre y tu email.",
   "no": "¡Sin problema! Si más adelante necesitas hora, escríbeme por aquí y te muestro lo que tengo disponible 🙂"
+ },
+ {
+  "cuenta": "juaco",
+  "fecha": "2027-01-01",
+  "desde": "2027-01-01T23:00:00Z",
+  "tipo": "simple",
+  "tema": "FELIZ AÑO NUEVO 2027",
+  "p": "Historia de Año Nuevo: saludo de Joaquín con «¡Feliz año nuevo! 2027». Agradece por acompañarlo este año y desea que en 2027 la persona se mueva con menos dolor, duerma mejor y disfrute más su cuerpo. La historia no hace preguntas. Si la persona saluda o desea feliz año, responde con calidez y deséale un buen 2027. Si pide hora, usa consultar_disponibilidad con osteopatía y ofrécele las primeras de la semana del 4 de enero.",
+  "si": "¡Feliz 2027 para ti también! 🎉 Gracias por estar por aquí. Que este año venga con mucha salud.",
+  "no": "¡Gracias por escribir! 🎉 Te deseo un excelente 2027."
+ },
+ {
+  "cuenta": "sakros",
+  "fecha": "2027-01-01",
+  "desde": "2027-01-01T23:00:00Z",
+  "tipo": "simple",
+  "tema": "FELIZ AÑO NUEVO 2027",
+  "p": "Historia de Año Nuevo de Sakros: «¡Feliz año nuevo! 2027». Agradece a cada paciente que confió en el equipo este año, desea más movimiento y menos dolor en 2027 y pregunta: ¿Cuál es tu meta de movimiento para este año? Si la persona cuenta su meta, felicítala y anímala en una frase; si tiene dolor o quiere empezar, invítala a agendar su evaluación en Sakros (sakros.cl/reserva o por aquí). Si solo saluda, responde con calidez y deséale un buen 2027.",
+  "si": "¡Feliz 2027! 🎉 Cuéntanos cuál es tu meta de movimiento para este año y te ayudamos a lograrla.",
+  "no": "¡Feliz 2027! 🎉 Gracias por acompañarnos. Si este año quieres empezar a moverte mejor, aquí estamos."
+ },
+ {
+  "cuenta": "rest",
+  "fecha": "2027-01-01",
+  "desde": "2027-01-01T23:00:00Z",
+  "tipo": "simple",
+  "tema": "FELIZ AÑO NUEVO 2027",
+  "p": "Historia de Año Nuevo de Método R.E.S.T.: «¡Feliz año nuevo! 2027». Agradece por acompañarnos este año, desea que en 2027 las noches reparen y la persona despierte con energía, y pregunta: ¿Cuál es tu propósito de sueño para 2027? Si la persona cuenta su propósito, valóralo, anímala en una frase y ofrécele el test gratis de 3 minutos para ver cómo está su sueño: metodorest.cl/test-sueno. No regales soluciones del ebook (solo la respiración 4-7-8 si la pide). Si solo saluda, responde con calidez.",
+  "si": "¡Feliz 2027! 🌙 Cuéntame tu propósito de sueño. Para empezar, el test gratis de 3 minutos te muestra cómo está tu sueño hoy: metodorest.cl/test-sueno",
+  "no": "¡Feliz 2027! 🌙 Gracias por acompañarnos. Que este año tus noches te reparen."
  }
 ]
