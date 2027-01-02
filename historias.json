@@ -663,5 +663,111 @@
   "p": "Historia de Año Nuevo de Método R.E.S.T.: «¡Feliz año nuevo! 2027». Agradece por acompañarnos este año, desea que en 2027 las noches reparen y la persona despierte con energía, y pregunta: ¿Cuál es tu propósito de sueño para 2027? Si la persona cuenta su propósito, valóralo, anímala en una frase y ofrécele el test gratis de 3 minutos para ver cómo está su sueño: metodorest.cl/test-sueno. No regales soluciones del ebook (solo la respiración 4-7-8 si la pide). Si solo saluda, responde con calidez.",
   "si": "¡Feliz 2027! 🌙 Cuéntame tu propósito de sueño. Para empezar, el test gratis de 3 minutos te muestra cómo está tu sueño hoy: metodorest.cl/test-sueno",
   "no": "¡Feliz 2027! 🌙 Gracias por acompañarnos. Que este año tus noches te reparen."
+ },
+ {
+  "fecha": "2027-01-04",
+  "tipo": "simple",
+  "tema": "MOVERTE MÁS EN 2027",
+  "p": "¿Empezaste el año con ganas de moverte más?",
+  "si": "¡Qué bueno! Para que las ganas duren, ayuda tener un plan hecho para ti. Eso es Sakros Go, y puedes probarlo gratis 👉 sakros.cl/sakros-go",
+  "no": "Gracias por la honestidad 🙂 Si algo te duele o te frena, lo evaluamos contigo en Sakros. Agenda en sakros.cl/reserva",
+  "cuenta": "sakros",
+  "desde": "2027-01-04T17:00:00Z"
+ },
+ {
+  "fecha": "2027-01-05",
+  "tipo": "ref",
+  "tema": "PASOS AL DÍA",
+  "p": "¿Hasta cuántos pasos al día se sigue viendo beneficio?",
+  "opts": [
+   "Solo sirven 10.000 o más",
+   "Entre 6.000 y 10.000, según tu edad",
+   "Más de 15.000"
+  ],
+  "ok": 1,
+  "r_titulo": "Entre 6.000 y 10.000, según tu edad.",
+  "r": "Un metaanálisis de 15 estudios con 47.471 adultos encontró que más pasos al día se asociaron con menor riesgo de muerte, hasta unos 6.000 a 8.000 pasos en mayores de 60 años y 8.000 a 10.000 en menores de 60. Desde ahí el beneficio se estabiliza.",
+  "ojo": "Es una asociación: no prueba que los pasos por sí solos sean la causa.",
+  "ref": "Paluch AE y cols. (2022)",
+  "ref_t": "Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts.",
+  "ref_j": "The Lancet Public Health, 7(3), e219–e228",
+  "doi": "10.1016/S2468-2667(21)00302-9",
+  "palabra": "PASOS",
+  "cuenta": "sakros",
+  "desde": "2027-01-05T17:00:00Z"
+ },
+ {
+  "fecha": "2027-01-06",
+  "tipo": "simple",
+  "p": "¿Dejaste de hacer deporte por una lesión?",
+  "si": "Gracias por contarme. Volver con un plan hace la diferencia: en Sakros evaluamos cómo estás y armamos tu vuelta paso a paso. Agenda en sakros.cl",
+  "no": "¡Muy bien! Para seguir así, entrena también lo que te falta. Eso es Sakros Go, y puedes probarlo gratis 👉 sakros.cl/sakros-go",
+  "cuenta": "sakros",
+  "desde": "2027-01-06T17:00:00Z",
+  "tema": "¿Dejaste de hacer deporte por una lesión?"
+ },
+ {
+  "fecha": "2027-01-04",
+  "tipo": "simple",
+  "tema": "CELULAR EN LA CAMA",
+  "p": "¿Miras el celular en la cama antes de dormir?",
+  "si": "Gracias por contarme. La pantalla mantiene tu cabeza encendida justo cuando debería ir bajando el ritmo. El test gratis de 3 minutos te muestra cómo está tu sueño: metodorest.cl/test-sueno",
+  "no": "¡Muy bien! Darle a tu cabeza un rato sin pantallas antes de dormir le hace bien a tu sueño.",
+  "cuenta": "rest",
+  "desde": "2027-01-04T23:00:00Z"
+ },
+ {
+  "fecha": "2027-01-05",
+  "tipo": "ref",
+  "tema": "SUEÑO Y REFLEJOS",
+  "p": "Pasar 17 a 19 horas despierto, ¿a qué se parece tu rendimiento?",
+  "opts": [
+   "A nada, se aguanta bien",
+   "A tener alcohol en la sangre",
+   "A haber dormido siesta"
+  ],
+  "ok": 1,
+  "r_titulo": "A tener alcohol en la sangre.",
+  "r": "En 39 adultos, después de 17 a 19 horas sin dormir, el rendimiento en algunas pruebas fue igual o peor que con 0,05 % de alcohol en la sangre. En algunas pruebas reaccionaron hasta 50 % más lento.",
+  "ojo": "Fueron pruebas de atención y reacción en laboratorio, no manejo real.",
+  "ref": "Williamson AM, Feyer AM (2000)",
+  "ref_t": "Moderate sleep deprivation produces impairments in cognitive and motor performance equivalent to legally prescribed levels of alcohol intoxication.",
+  "ref_j": "Occupational and Environmental Medicine, 57(10), 649–655",
+  "doi": "10.1136/oem.57.10.649",
+  "palabra": "REFLEJOS",
+  "cuenta": "rest",
+  "desde": "2027-01-05T23:00:00Z"
+ },
+ {
+  "fecha": "2027-01-06",
+  "tipo": "simple",
+  "tema": "CABEZA QUE NO SE APAGA",
+  "p": "¿Te cuesta apagar la cabeza cuando te acuestas?",
+  "si": "Gracias por contarme. Cuando la cabeza no se apaga, muchas veces el sistema nervioso sigue en modo alerta. El test gratis de 3 minutos te ayuda a ver cómo está tu sueño: metodorest.cl/test-sueno",
+  "no": "¡Qué bien! Que tu cabeza se apague al acostarte es una gran señal.",
+  "cuenta": "rest",
+  "desde": "2027-01-06T23:00:00Z"
+ },
+ {
+  "fecha": "2027-01-07",
+  "tipo": "ref",
+  "tema": "SUEÑO Y TU CARA",
+  "p": "Después de una noche sin dormir, ¿qué ven los demás en tu cara?",
+  "opts": [
+   "Nada, no se nota",
+   "Más cansancio y menos salud",
+   "Que descansaste"
+  ],
+  "ok": 1,
+  "r_titulo": "Más cansancio y menos salud.",
+  "r": "A 23 adultos jóvenes les tomaron una foto después de dormir 8 horas y otra después de una noche corta y 31 horas despiertos. 65 personas que no sabían cuál era cuál vieron las caras sin dormir más cansadas, menos sanas y un poco menos atractivas.",
+  "ojo": "Fue con adultos de 18 a 31 años y después de una falta de sueño fuerte.",
+  "ref": "Axelsson J, Sundelin T, Ingre M, et al. (2010)",
+  "ref_t": "Beauty sleep: experimental study on the perceived health and attractiveness of sleep deprived people.",
+  "ref_j": "BMJ, 341, c6614",
+  "doi": "10.1136/bmj.c6614",
+  "palabra": "ESPEJO",
+  "cuenta": "rest",
+  "desde": "2027-01-07T23:00:00Z"
  }
 ]
